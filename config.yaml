@@ -1,0 +1,41 @@
+# 电子杂志全局配置
+title: "闲阅周刊"
+subtitle: "信息新闻 · 热闻 Top 10 · 开源 · 独立开发"
+author: "闲阅周刊"
+publisher: "闲阅周刊 Open Press"
+language: "zh-CN"
+
+# 三个格式输出目录（仓库根目录）
+output:
+  md_dir: "md"
+  epub_dir: "epub"
+  pdf_dir: "pdf"
+
+# 通用墨水屏与平板阅读参数（小体积清晰配图）
+eink:
+  cover_width: 1404       # 通用 3:4 高清黑白封面
+  cover_height: 1872
+  image_max_width: 760    # 内文图片限制为 760px：清晰可读且体积小
+  grayscale_images: false # 如需极致缩小体积可改为 true
+  jpeg_quality: 75
+
+# 固定栏目定义（图文并茂，严守版权许可，注明出处，外文自动翻译）
+sections:
+  - id: news
+    name: "信息新闻"
+    desc: "Reddit、X、微博等渠道的 AI 前沿动态与新奇数码产品新闻"
+  - id: top10
+    name: "本周热闻 Top 10"
+    desc: "全网热度最高的 10 条资讯（目录直达，支持返回）"
+  - id: indie
+    name: "独立开发"
+    desc: "独立开发者故事、新产品发布与商业化观察"
+  - id: github
+    name: "GitHub 流行趋势"
+    desc: "本周 Trending 热门开源项目与卡片速览"
+  - id: apps
+    name: "有趣软件与游戏"
+    desc: "最新发现的实用软件、效率工具与独立游戏"
+  - id: reading
+    name: "长文精选"
+    desc: "仅收录允许转载（CC / 开放许可）的优质长文全文并注明出处"

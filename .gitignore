@@ -1,0 +1,15 @@
+# Build / Python cache
+__pycache__/
+*.pyc
+*.pyo
+dist/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local secrets / draft inbox
+.env
+inbox/

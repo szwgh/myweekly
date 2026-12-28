@@ -1,0 +1,22 @@
+name: Validate EPUB Issues
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate all EPUB files
+        run: |
+          for f in epub/*.epub; do
+            [ -e "$f" ] || continue
+            python3 scripts/validate_epub.py "$f"
+          done
