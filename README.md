@@ -4,6 +4,16 @@
 
 一次整理为 **Markdown**，一键同步输出 **MD / EPUB 3 / PDF** 三种格式，分别存放在根目录的 3 个文件夹中，方便个人阅读与开源分享。
 
+## 最新期次直达
+
+<!-- ISSUES_TABLE_START -->
+| 期号 | 发布日期 | 核心看点 | 在线 / 下载 |
+| --- | --- | --- | --- |
+| **No.001** | `2026-12-28` | AI 编程三强格局洗牌：Claude 5.6、Cursor 更名 Grok Build、Codex；中国生成式 AI 用户达 7.11 亿；Kimi K3.2 Flash 与混元 Hy4.1 Flash | [MD](md/2026-12-28/issue.md) · [EPUB](https://raw.githubusercontent.com/szwgh/myweekly/main/epub/myweekly-2026-12-28.epub) · [PDF](https://raw.githubusercontent.com/szwgh/myweekly/main/pdf/myweekly-2026-12-28.pdf) |
+<!-- ISSUES_TABLE_END -->
+
+> **KOReader / 阅读器 OPDS 订阅地址**：`https://raw.githubusercontent.com/szwgh/myweekly/main/docs/opds.xml`（启用 GitHub Pages 后也可使用 `https://szwgh.github.io/myweekly/opds.xml`）
+
 ## 三个输出目录
 
 | 目录 | 内容 | 适用场景 |

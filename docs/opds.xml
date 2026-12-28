@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opds="http://opds-spec.org/2010/catalog">
+  <id>urn:myweekly:catalog</id>
+  <title>闲阅周刊（MyWeekly）</title>
+  <subtitle>专为墨水屏与平板阅读优化的开源每周电子杂志</subtitle>
+  <updated>2026-12-28T12:03:33Z</updated>
+  <author>
+    <name>闲阅周刊</name>
+    <uri>https://github.com/szwgh/myweekly</uri>
+  </author>
+  <link rel="self" href="https://raw.githubusercontent.com/szwgh/myweekly/main/docs/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <link rel="start" href="https://raw.githubusercontent.com/szwgh/myweekly/main/docs/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <entry>
+    <title>闲阅周刊 No.001 (2026-12-28)</title>
+    <id>urn:myweekly:2026-12-28</id>
+    <updated>2026-12-28T09:00:00Z</updated>
+    <author><name>闲阅周刊</name></author>
+    <summary type="text">• AI 编程三强格局洗牌：Claude 5.6、Cursor 更名 Grok Build、Codex
+• 中国生成式 AI 用户达 7.11 亿；Kimi K3.2 Flash 与混元 Hy4.1 Flash
+• 星舰第 16 次试飞「双捕获」；OPPO 12000mAh 与索尼裸眼 3D 屏
+• GitHub 黑马：Sculta 3D 引擎、Agent-Reach、tinyasr 等 12 项目
+• 长文全文（CC BY 4.0）：EFF 发布开源扩展「Just the Links」</summary>
+    <link rel="http://opds-spec.org/acquisition" href="https://raw.githubusercontent.com/szwgh/myweekly/main/epub/myweekly-2026-12-28.epub" type="application/epub+zip" title="下载 EPUB 3" />
+    <link rel="http://opds-spec.org/acquisition" href="https://raw.githubusercontent.com/szwgh/myweekly/main/pdf/myweekly-2026-12-28.pdf" type="application/pdf" title="下载 PDF" />
+    <link rel="alternate" href="https://github.com/szwgh/myweekly/blob/main/md/2026-12-28/issue.md" type="text/markdown" title="查看 Markdown 源稿" />
+  </entry>
+</feed>

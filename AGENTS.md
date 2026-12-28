@@ -55,11 +55,19 @@ python3 scripts/build_issue.py md/<YYYY-MM-DD>
 python3 scripts/validate_epub.py epub/myweekly-<YYYY-MM-DD>.epub
 ```
 
+## 开放许可长文白名单（优先选用）
+
+- **EFF Deeplinks**（`https://www.eff.org/deeplinks`）：`CC BY 4.0`（支持 `.md` 原文端点）
+- **Our World in Data**（`https://ourworldindata.org/`）：`CC BY 4.0`
+- **Wikipedia / Wikimedia**（`CC BY-SA 4.0`）：注明协议与修订链接
+- **其他明确声明 `CC BY` / `CC BY-SA` / 公有领域 / MIT / 允许全文转载** 的博客与开源基金会文章
+
 ## 发布流程（每周五 09:00 定时出刊）
 
-1. 新建 `md/<YYYY-MM-DD>/images/` 并撰写 `md/<YYYY-MM-DD>/issue.md`（递增 `issue` 编号）。
-2. 运行 `python3 scripts/build_issue.py md/<YYYY-MM-DD>`，确保 EPUB 校验通过、PDF 正常生成。
-3. 提交并推送至 GitHub：
+1. **80% 自动收集 + 20% 个人私藏**：先检查本地 `inbox/` 目录（已 `.gitignore`），优先纳入用户随手丢进来的链接或笔记。
+2. 新建 `md/<YYYY-MM-DD>/images/` 并撰写 `md/<YYYY-MM-DD>/issue.md`（递增 `issue` 编号）。
+3. 运行 `python3 scripts/build_issue.py md/<YYYY-MM-DD>`，会自动生成并校验 `epub/` 与 `pdf/`，同时更新 **`README.md` 目录表、`docs/opds.xml`（KOReader OPDS 订阅源）与 `docs/index.html`**。
+4. 提交并推送至 GitHub：
 
 ```bash
 git add .

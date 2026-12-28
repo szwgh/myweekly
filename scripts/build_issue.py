@@ -242,6 +242,9 @@ def main() -> int:
         build_pdf(md_path, pdf_out)
         print(f"✅ [PDF]  已生成: {pdf_out} ({pdf_out.stat().st_size / 1024:.1f} KB)")
 
+    import update_catalog  # noqa: E402
+    update_catalog.main()
+
     return 0
 
 
