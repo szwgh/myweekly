@@ -1,0 +1,58 @@
+name: Weekly Auto Publish
+
+on:
+  schedule:
+    # 每周五北京时间 09:00 = UTC 01:00
+    - cron: "0 1 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Shanghai
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies (fonts, Pillow, PyYAML, Chromium for PDF)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk chromium-browser || sudo apt-get install -y -qq fonts-noto-cjk chromium
+          pip install --quiet pillow pyyaml
+
+      - name: Generate new weekly issue (MD)
+        id: gen
+        run: |
+          ISSUE_DATE=$(date +%Y-%m-%d)
+          echo "date=$ISSUE_DATE" >> "$GITHUB_OUTPUT"
+          python3 scripts/auto_issue.py --date "$ISSUE_DATE"
+
+      - name: Build EPUB 3, PDF, README table & OPDS feed
+        run: |
+          ISSUE_DATE="${{ steps.gen.outputs.date }}"
+          python3 scripts/build_issue.py "md/${ISSUE_DATE}"
+
+      - name: Commit and push new issue
+        run: |
+          ISSUE_DATE="${{ steps.gen.outputs.date }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add md/ epub/ pdf/ README.md docs/
+          if git diff --cached --quiet; then
+            echo "No new changes to commit."
+          else
+            git commit -m "chore(issue): auto-publish ${ISSUE_DATE}"
+            git push
+          fi

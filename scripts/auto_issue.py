@@ -1,0 +1,603 @@
+#!/usr/bin/env python3
+"""
+Automated Weekly Issue Generator for 《闲阅周刊》 (MyWeekly).
+Designed to run unattended in GitHub Actions (free on public repos) every Friday 09:00 CST (01:00 UTC).
+
+Data sources (all free, public, zero API keys required):
+  - Hacker News API (top stories)
+  - GitHub Search API (trending repositories from the last 7 days)
+  - Reddit r/LocalLLaMA RSS (AI local/open-weight news)
+  - IT之家 RSS (domestic AI & digital gadget news)
+  - EFF Deeplinks RSS + .md endpoint (CC BY 4.0 full-text reprint)
+
+Optional LLM enrichment (set in GitHub Actions Secrets to enable auto-translation & polishing):
+  - LLM_API_KEY   (OpenAI-compatible API key)
+  - LLM_BASE_URL  (default: https://api.openai.com/v1)
+  - LLM_MODEL     (default: gpt-4o-mini)
+
+Usage:
+    python3 scripts/auto_issue.py [--date 2026-12-30] [--dry-run]
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import html
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import build_epub  # noqa: E402
+
+try:
+    from PIL import Image, ImageDraw, ImageFont  # type: ignore
+    HAS_PIL = True
+except ImportError:
+    HAS_PIL = False
+
+UA = "MyWeeklyBot/1.0 (+https://github.com/szwgh/myweekly)"
+
+
+# ---------------------------------------------------------------------------
+# HTTP / Feed Helpers
+# ---------------------------------------------------------------------------
+
+def http_get(url: str, timeout: int = 15) -> Optional[str]:
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.read().decode("utf-8", errors="replace")
+    except Exception as exc:
+        print(f"[warn] fetch failed: {url} -> {exc}", file=sys.stderr)
+        return None
+
+
+def http_get_json(url: str, timeout: int = 15):
+    raw = http_get(url, timeout=timeout)
+    if not raw:
+        return None
+    try:
+        return json.loads(raw)
+    except Exception:
+        return None
+
+
+def strip_html(text: str) -> str:
+    text = re.sub(r"<[^>]+>", " ", text or "")
+    text = html.unescape(text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def norm_key(title: str) -> str:
+    return re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", title.lower())[:40]
+
+
+def dedup_items(items: List[Dict[str, str]]) -> List[Dict[str, str]]:
+    seen = set()
+    out = []
+    for it in items:
+        key = norm_key(it.get("title", ""))
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        out.append(it)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Optional OpenAI-Compatible Translation / Summarization
+# ---------------------------------------------------------------------------
+
+def llm_chat(system_prompt: str, user_prompt: str, max_tokens: int = 1800) -> Optional[str]:
+    api_key = os.environ.get("LLM_API_KEY", "").strip()
+    if not api_key:
+        return None
+    base_url = os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    model = os.environ.get("LLM_MODEL", "gpt-4o-mini").strip()
+    payload = json.dumps(
+        {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": 0.3,
+            "max_tokens": max_tokens,
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        f"{base_url}/chat/completions",
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+            "User-Agent": UA,
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            return data["choices"][0]["message"]["content"].strip()
+    except Exception as exc:
+        print(f"[warn] LLM call failed: {exc}", file=sys.stderr)
+        return None
+
+
+def translate_titles_if_enabled(items: List[Dict[str, str]]) -> List[Dict[str, str]]:
+    if not items or not os.environ.get("LLM_API_KEY", "").strip():
+        return items
+    numbered = "\n".join(f"{i+1}. {it['title']}" for i, it in enumerate(items))
+    reply = llm_chat(
+        "你是专业科技周刊编辑。把下列英文标题翻译成简洁自然的简体中文，保留专有名词/模型名/项目名。按原编号逐行输出，不要加多余说明。",
+        numbered,
+        max_tokens=1000,
+    )
+    if not reply:
+        return items
+    mapping: Dict[int, str] = {}
+    for ln in reply.splitlines():
+        m = re.match(r"^\s*(\d+)\.\s*(.+?)\s*$", ln)
+        if m:
+            mapping[int(m.group(1))] = m.group(2).strip()
+    for i, it in enumerate(items):
+        if (i + 1) in mapping:
+            it["title_orig"] = it["title"]
+            it["title"] = mapping[i + 1]
+    return items
+
+
+# ---------------------------------------------------------------------------
+# Feed Collectors
+# ---------------------------------------------------------------------------
+
+def fetch_hn_top(limit: int = 10) -> List[Dict[str, str]]:
+    ids = http_get_json("https://hacker-news.firebaseio.com/v0/topstories.json")
+    if not isinstance(ids, list):
+        return []
+    out: List[Dict[str, str]] = []
+    for sid in ids[: limit + 12]:
+        if len(out) >= limit:
+            break
+        item = http_get_json(f"https://hacker-news.firebaseio.com/v0/item/{sid}.json", timeout=10)
+        if not isinstance(item, dict) or not item.get("title"):
+            continue
+        url = item.get("url") or f"https://news.ycombinator.com/item?id={sid}"
+        out.append(
+            {
+                "title": str(item["title"]).strip(),
+                "url": str(url),
+                "source": "Hacker News",
+                "score": str(item.get("score", 0)),
+                "comments": str(item.get("descendants", 0)),
+            }
+        )
+    return dedup_items(out)
+
+
+def fetch_github_trending(days: int = 7, limit: int = 10) -> List[Dict[str, str]]:
+    since = (datetime.date.today() - datetime.timedelta(days=days)).isoformat()
+    q = urllib.parse.quote(f"created:>{since}")
+    url = f"https://api.github.com/search/repositories?q={q}&sort=stars&order=desc&per_page={limit}"
+    data = http_get_json(url)
+    if not isinstance(data, dict):
+        return []
+    out: List[Dict[str, str]] = []
+    for repo in data.get("items", [])[:limit]:
+        out.append(
+            {
+                "name": str(repo.get("full_name", "")),
+                "lang": str(repo.get("language") or "General"),
+                "stars": str(repo.get("stargazers_count", 0)),
+                "desc": strip_html(str(repo.get("description") or "开源新项目")),
+                "url": str(repo.get("html_url", "")),
+            }
+        )
+    return out
+
+
+def fetch_rss_items(url: str, source: str, limit: int = 6) -> List[Dict[str, str]]:
+    xml_text = http_get(url)
+    if not xml_text:
+        return []
+    out: List[Dict[str, str]] = []
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return []
+
+    # RSS 2.0 <item>
+    for item in root.findall(".//item")[:limit]:
+        title = strip_html(item.findtext("title") or "")
+        link = (item.findtext("link") or "").strip()
+        desc = strip_html(item.findtext("description") or "")[:180]
+        if title and link:
+            out.append({"title": title, "url": link, "desc": desc, "source": source})
+    if out:
+        return dedup_items(out)
+
+    # Atom <entry>
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    for entry in root.findall(".//a:entry", ns)[:limit]:
+        title = strip_html(entry.findtext("a:title", default="", namespaces=ns))
+        link_el = entry.find("a:link", ns)
+        link = link_el.attrib.get("href", "").strip() if link_el is not None else ""
+        if title and link:
+            out.append({"title": title, "url": link, "desc": "", "source": source})
+    return dedup_items(out)
+
+
+def fetch_eff_cc_article(used_urls: set) -> Optional[Dict[str, str]]:
+    xml_text = http_get("https://www.eff.org/rss/updates.xml")
+    if not xml_text:
+        return None
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return None
+
+    for item in root.findall(".//item"):
+        link = (item.findtext("link") or "").strip()
+        if "/deeplinks/" not in link or link in used_urls:
+            continue
+        md_url = link.rstrip("/") + ".md"
+        md_raw = http_get(md_url)
+        if not md_raw or len(md_raw) < 400:
+            continue
+        fm, body = build_epub.split_frontmatter(md_raw)
+        title = str(fm.get("title") or strip_html(item.findtext("title") or "EFF 文章")).strip()
+        authors_raw = fm.get("authors", [])
+        if isinstance(authors_raw, list):
+            authors = "、".join(re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", str(a)) for a in authors_raw)
+        else:
+            authors = str(authors_raw or "EFF")
+        date_str = str(fm.get("date", ""))[:10] or datetime.date.today().isoformat()
+        # Strip leading H1 matching title
+        body = re.sub(r"^#\s+.+\n+", "", body.strip()).strip()
+        return {
+            "title": title,
+            "authors": authors,
+            "date": date_str,
+            "url": link,
+            "body_md": body,
+        }
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Compact E-ink Infographic Generator (<= 760px wide)
+# ---------------------------------------------------------------------------
+
+def make_github_cards_png(repos: List[Dict[str, str]], out_path: Path) -> bool:
+    if not HAS_PIL or not repos:
+        return False
+    sp, si = build_epub._find_cjk_font(prefer_serif=False, bold=True)
+    rp, ri = build_epub._find_cjk_font(prefer_serif=False, bold=False)
+
+    def fb(sz: int):
+        return ImageFont.truetype(sp, sz, index=si) if sp else ImageFont.load_default()
+
+    def fr(sz: int):
+        return ImageFont.truetype(rp, sz, index=ri) if rp else ImageFont.load_default()
+
+    w, h = 760, 310
+    im = Image.new("RGB", (w, h), (255, 255, 255))
+    d = ImageDraw.Draw(im)
+    d.rectangle([6, 6, w - 6, h - 6], outline=(0, 0, 0), width=2)
+    d.rectangle([20, 18, 178, 42], fill=(0, 0, 0))
+    d.text((30, 22), "GITHUB SPOTLIGHT", fill=(255, 255, 255), font=fb(13))
+    d.text((20, 50), "本周热门开源项目卡片速览", fill=(0, 0, 0), font=fb(22))
+    d.line([(20, 82), (w - 20, 82)], fill=(0, 0, 0), width=2)
+
+    cw, ch = 350, 94
+    for idx, repo in enumerate(repos[:4]):
+        r, c = divmod(idx, 2)
+        x = 20 + c * (cw + 20)
+        y = 98 + r * (ch + 14)
+        d.rectangle([x, y, x + cw, y + ch], fill=(247, 247, 247), outline=(0, 0, 0), width=1)
+        d.rectangle([x, y, x + 6, y + ch], fill=(0, 0, 0))
+        name = repo["name"].split("/")[-1][:18]
+        d.text((x + 16, y + 10), name, fill=(0, 0, 0), font=fb(17))
+        tag = f"{repo['lang']} · ★{repo['stars']}"[:18]
+        tb = d.textbbox((0, 0), tag, font=fr(12))
+        d.rectangle([x + cw - (tb[2] - tb[0]) - 22, y + 12, x + cw - 10, y + 30], fill=(225, 225, 225))
+        d.text((x + cw - (tb[2] - tb[0]) - 16, y + 14), tag, fill=(30, 30, 30), font=fr(12))
+        desc_lines = build_epub._wrap_text(d, repo["desc"][:48], fr(13), cw - 28)[:2]
+        yy = y + 40
+        for ln in desc_lines:
+            d.text((x + 16, yy), ln, fill=(50, 50, 50), font=fr(13))
+            yy += 22
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    im.save(out_path, format="PNG", optimize=True)
+    return True
+
+
+def make_stats_png(date_str: str, n_news: int, n_hn: int, n_gh: int, out_path: Path) -> bool:
+    if not HAS_PIL:
+        return False
+    sp, si = build_epub._find_cjk_font(prefer_serif=False, bold=True)
+    rp, ri = build_epub._find_cjk_font(prefer_serif=False, bold=False)
+
+    def fb(sz: int):
+        return ImageFont.truetype(sp, sz, index=si) if sp else ImageFont.load_default()
+
+    def fr(sz: int):
+        return ImageFont.truetype(rp, sz, index=ri) if rp else ImageFont.load_default()
+
+    w, h = 760, 230
+    im = Image.new("RGB", (w, h), (255, 255, 255))
+    d = ImageDraw.Draw(im)
+    d.rectangle([6, 6, w - 6, h - 6], outline=(0, 0, 0), width=2)
+    d.rectangle([20, 18, 170, 42], fill=(0, 0, 0))
+    d.text((30, 22), "ISSUE SNAPSHOT", fill=(255, 255, 255), font=fb(13))
+    d.text((20, 50), f"本期采集概览（{date_str}）", fill=(0, 0, 0), font=fb(21))
+    d.line([(20, 82), (w - 20, 82)], fill=(0, 0, 0), width=2)
+
+    cards = [
+        (f"{n_news}", "信息新闻", "国内 + 海外去重"),
+        (f"{n_hn}", "热闻 Top 10", "支持目录直达"),
+        (f"{n_gh}", "GitHub 趋势", "近 7 天新星榜"),
+        ("CC BY 4.0", "长文精选", "开放许可全文"),
+    ]
+    cw, gap = 166, 18
+    for i, (val, label, sub) in enumerate(cards):
+        x = 20 + i * (cw + gap)
+        bg = (20, 20, 20) if i == 0 else (246, 246, 246)
+        fg = (255, 255, 255) if i == 0 else (0, 0, 0)
+        sf = (210, 210, 210) if i == 0 else (75, 75, 75)
+        d.rectangle([x, 102, x + cw, 206], fill=bg, outline=(0, 0, 0), width=1)
+        vb = d.textbbox((0, 0), val, font=fb(26 if len(val) < 6 else 18))
+        d.text((x + (cw - (vb[2] - vb[0])) // 2, 118), val, fill=fg, font=fb(26 if len(val) < 6 else 18))
+        lb = d.textbbox((0, 0), label, font=fb(15))
+        d.text((x + (cw - (lb[2] - lb[0])) // 2, 154), label, fill=fg, font=fb(15))
+        sb = d.textbbox((0, 0), sub, font=fr(12))
+        d.text((x + (cw - (sb[2] - sb[0])) // 2, 180), sub, fill=sf, font=fr(12))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    im.save(out_path, format="PNG", optimize=True)
+    return True
+
+
+# ---------------------------------------------------------------------------
+# Issue Assembly
+# ---------------------------------------------------------------------------
+
+def existing_issue_meta() -> Tuple[int, set]:
+    md_root = ROOT_DIR / "md"
+    max_no = 0
+    used_urls = set()
+    if md_root.exists():
+        for f in md_root.glob("*/issue.md"):
+            text = f.read_text(encoding="utf-8", errors="ignore")
+            m = re.search(r"^issue:\s*(\d+)", text, re.MULTILINE)
+            if m:
+                max_no = max(max_no, int(m.group(1)))
+            for u in re.findall(r"https://www\.eff\.org/deeplinks/[^\s)>]+", text):
+                used_urls.add(u.strip())
+    return max_no, used_urls
+
+
+def build_issue_markdown(date_str: str, issue_no: int) -> Tuple[Path, str]:
+    dt = datetime.date.fromisoformat(date_str)
+    start_dt = dt - datetime.timedelta(days=6)
+    iso_week = dt.isocalendar()[1]
+    period = f"{dt.year}-W{iso_week:02d} ({start_dt.strftime('%m.%d')} – {dt.strftime('%m.%d')})"
+
+    _, used_eff_urls = existing_issue_meta()
+
+    cn_news = fetch_rss_items("https://www.ithome.com/rss/", "IT之家", limit=6)
+    reddit_ai = fetch_rss_items("https://old.reddit.com/r/LocalLLaMA/top/.rss?t=week", "Reddit r/LocalLLaMA", limit=5)
+    reddit_ai = translate_titles_if_enabled(reddit_ai)
+    hn_top = translate_titles_if_enabled(fetch_hn_top(limit=10))
+    gh_repos = fetch_github_trending(days=7, limit=10)
+    eff_art = fetch_eff_cc_article(used_eff_urls)
+
+    # Optionally translate EFF full text when LLM key is provided
+    eff_body = ""
+    eff_title = "暂无新增开放许可长文"
+    eff_meta = ""
+    if eff_art:
+        eff_title = eff_art["title"]
+        eff_body = eff_art["body_md"]
+        eff_meta = f"作者：{eff_art['authors']} | 出处：EFF Deeplinks（{eff_art['date']}） | 许可协议：CC BY 4.0（允许转载与翻译）"
+        if os.environ.get("LLM_API_KEY", "").strip():
+            tr = llm_chat(
+                "你是专业科技杂志译者。将以下英文 CC BY 4.0 文章完整忠实地翻译为自然流畅的简体中文 Markdown，保留小标题与链接，不要删减段落。",
+                f"# {eff_title}\n\n{eff_body[:6000]}",
+                max_tokens=3000,
+            )
+            if tr:
+                m_h = re.match(r"^#\s+(.+?)\n+", tr)
+                if m_h:
+                    eff_title = m_h.group(1).strip() + "（全文译载）"
+                    eff_body = tr[m_h.end():].strip()
+                else:
+                    eff_body = tr
+
+    issue_dir = ROOT_DIR / "md" / date_str
+    img_dir = issue_dir / "images"
+    img_dir.mkdir(parents=True, exist_ok=True)
+
+    has_stats_img = make_stats_png(date_str, len(cn_news) + len(reddit_ai), len(hn_top), len(gh_repos), img_dir / "snapshot.png")
+    has_gh_img = make_github_cards_png(gh_repos, img_dir / "github_cards.png")
+
+    highlights = []
+    if cn_news:
+        highlights.append(cn_news[0]["title"][:34])
+    if hn_top:
+        highlights.append(hn_top[0]["title"][:34])
+    if gh_repos:
+        highlights.append(f"GitHub 趋势：{gh_repos[0]['name']} 等 {len(gh_repos)} 个新项目")
+    if eff_art:
+        highlights.append(f"长文全文（CC BY 4.0）：{eff_title[:28]}")
+    if not highlights:
+        highlights = ["本周科技、AI 与开源动态自动汇总"]
+
+    hl_yaml = "\n".join(f'  - "{h.replace(chr(34), chr(39))}"' for h in highlights[:5])
+
+    # Section: 信息新闻
+    news_blocks = []
+    if has_stats_img:
+        news_blocks.append("![本期采集概览](images/snapshot.png)\n")
+    if cn_news:
+        news_blocks.append("## 国内科技与数码快讯\n")
+        news_blocks.append(f"> 来源：IT之家等公开 RSS | {date_str} | 阅读约 2 分钟\n")
+        for it in cn_news:
+            desc = f"：{it['desc']}" if it.get("desc") else ""
+            news_blocks.append(f"- **[{it['title']}]({it['url']})**{desc}")
+        news_blocks.append("")
+    if reddit_ai:
+        news_blocks.append("## 海外 AI 社区热议（r/LocalLLaMA）\n")
+        news_blocks.append(f"> 来源：Reddit r/LocalLLaMA | {date_str} | 阅读约 2 分钟\n")
+        for it in reddit_ai:
+            news_blocks.append(f"- **[{it['title']}]({it['url']})**")
+        news_blocks.append("")
+
+    # Section: 本周热闻 Top 10
+    top10_lines = [
+        "## 本周全网热度 Top 10\n",
+        f"> 来源：Hacker News 等公开榜单（已去重） | {date_str} | 阅读约 4 分钟\n",
+    ]
+    for i, it in enumerate(hn_top, start=1):
+        top10_lines.append(f"### {i}. {it['title']} {{#top-{i}}}\n")
+        orig = f"\n\n原标题：{it['title_orig']}" if it.get("title_orig") else ""
+        top10_lines.append(f"热度评分：**{it['score']}** · 评论数：**{it['comments']}**{orig}\n")
+        top10_lines.append(f"原文链接：{it['url']}\n")
+
+    # Section: GitHub 流行趋势
+    gh_lines = [
+        "## 近 7 天热门开源项目\n",
+        f"> 来源：GitHub Search API | {date_str} | 阅读约 3 分钟\n",
+    ]
+    if has_gh_img:
+        gh_lines.append("![本周热门开源项目卡片速览](images/github_cards.png)\n")
+    gh_lines.append("| 项目 | 语言 | Stars | 简介 |")
+    gh_lines.append("| --- | --- | --- | --- |")
+    for r in gh_repos:
+        desc_clean = r["desc"].replace("|", "/")[:80]
+        gh_lines.append(f"| [{r['name']}]({r['url']}) | {r['lang']} | {r['stars']} | {desc_clean} |")
+    gh_lines.append("")
+
+    # Section: 长文精选
+    if eff_art:
+        reading_block = (
+            f"## {eff_title}\n\n"
+            f"> {eff_meta}\n\n"
+            "> **版权与转载说明**：本文转载自电子前哨基金会（EFF）Deeplinks 博客，"
+            "依据 **Creative Commons Attribution 4.0 International (CC BY 4.0)** 许可协议发布，"
+            "在注明作者、出处与许可协议的前提下允许转载与翻译。\n\n"
+            f"{eff_body}\n\n"
+            f"> 原文链接：{eff_art['url']}\n"
+            "> 许可协议：https://creativecommons.org/licenses/by/4.0/\n"
+        )
+    else:
+        reading_block = (
+            "## 本期开放许可长文导读\n\n"
+            f"> {date_str}\n\n"
+            "本周暂无新增 EFF 开放许可全文，可访问 EFF Deeplinks（CC BY 4.0）或 Our World in Data（CC BY 4.0）浏览往期长文。\n\n"
+            "> 原文链接：https://www.eff.org/deeplinks\n"
+        )
+
+    md_content = f"""---
+title: "闲阅周刊"
+subtitle: "信息新闻 · 热闻 Top 10 · 开源 · 独立开发"
+issue: {issue_no}
+date: "{date_str}"
+period: "{period}"
+editor: "闲阅周刊"
+highlights:
+{hl_yaml}
+---
+
+# 卷首语
+
+本期（No.{issue_no:03d}）由云端定时任务于 `{date_str}` 自动收集整理。打开封面后即为可点击总目录，点击任意标题直达后顺序翻页即可；每个大标题旁均附 **`← 返回目录`** 方便随时跳转。
+
+---
+
+# [section:news] 信息新闻
+> Reddit、国内科技媒体等渠道的 AI 前沿动态与新奇数码产品新闻
+
+{chr(10).join(news_blocks)}
+---
+
+# [section:top10] 本周热闻 Top 10
+> 目录已直通各条详情，标题旁可随时返回总目录
+
+{chr(10).join(top10_lines)}
+---
+
+# [section:indie] 独立开发
+> 独立开发者观察与每周思考
+
+## 每周构建与分发提醒
+
+> 来源：闲阅周刊编辑部 | {date_str} | 阅读约 1 分钟
+
+- 本期为全自动云端出刊，如需加入个人精选产品或复盘故事，可在本地 `inbox/` 中放入链接，下次出刊时将优先编排。
+- 记住：**写代码已不是瓶颈，真实场景与稳定分发才是护城河。**
+
+---
+
+# [section:github] GitHub 流行趋势
+> 近 7 天最受关注的开源新项目
+
+{chr(10).join(gh_lines)}
+---
+
+# [section:apps] 有趣软件与游戏
+> 实用软件、效率工具与独立游戏发现
+
+## 本周软件与工具线索
+
+> 来源：开源社区 | {date_str} | 阅读约 1 分钟
+
+- 本栏目建议结合每周热门项目与独立游戏榜单持续补充；你也可以随时提交 PR 或在 Issue 里推荐好玩的工具与独立游戏。
+
+---
+
+# [section:reading] 长文精选
+> 仅收录明确允许转载（CC / 开放许可）的优质长文全文，完整注明作者、出处与许可协议
+
+{reading_block}"""
+    return issue_dir / "issue.md", md_content
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Auto-generate a new issue of 闲阅周刊 from free public feeds.")
+    parser.add_argument("--date", default=datetime.date.today().isoformat(), help="Issue date (YYYY-MM-DD)")
+    parser.add_argument("--dry-run", action="store_true", help="Print markdown without writing files")
+    args = parser.parse_args()
+
+    out_path = ROOT_DIR / "md" / args.date / "issue.md"
+    if out_path.exists() and not args.dry_run:
+        print(f"ℹ️ {out_path} 已存在，跳过重复生成。")
+        return 0
+
+    max_no, _ = existing_issue_meta()
+    issue_no = max_no + 1
+    out_path, md_content = build_issue_markdown(args.date, issue_no)
+    if args.dry_run:
+        print(md_content[:1500])
+        return 0
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(md_content, encoding="utf-8")
+    print(f"✅ 已自动生成源稿: {out_path} (No.{issue_no:03d})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
