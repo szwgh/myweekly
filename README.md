@@ -9,6 +9,7 @@
 <!-- ISSUES_TABLE_START -->
 | 期号 | 发布日期 | 核心看点 | 在线 / 下载 |
 | --- | --- | --- | --- |
+| **No.003** | `2027-01-01` | AI 基建需求暴涨，韩国 12 月半导体出口首破 700 亿美元同比；The Last Shelf – A Project to Dece | [MD](md/2027-01-01/issue.md) · [EPUB](https://raw.githubusercontent.com/szwgh/myweekly/main/epub/myweekly-2027-01-01.epub) · [PDF](https://raw.githubusercontent.com/szwgh/myweekly/main/pdf/myweekly-2027-01-01.pdf) |
 | **No.002** | `2026-12-30` | 16GB 内存就能跑：Unsloth 量化阿里 Qwen4 AI 大；A 26-year-old glibc bug that gives | [MD](md/2026-12-30/issue.md) · [EPUB](https://raw.githubusercontent.com/szwgh/myweekly/main/epub/myweekly-2026-12-30.epub) · [PDF](https://raw.githubusercontent.com/szwgh/myweekly/main/pdf/myweekly-2026-12-30.pdf) |
 | **No.001** | `2026-12-28` | AI 编程三强格局洗牌：Claude 5.6、Cursor 更名 Grok Build、Codex；中国生成式 AI 用户达 7.11 亿；Kimi K3.2 Flash 与混元 Hy4.1 Flash | [MD](md/2026-12-28/issue.md) · [EPUB](https://raw.githubusercontent.com/szwgh/myweekly/main/epub/myweekly-2026-12-28.epub) · [PDF](https://raw.githubusercontent.com/szwgh/myweekly/main/pdf/myweekly-2026-12-28.pdf) |
 <!-- ISSUES_TABLE_END -->

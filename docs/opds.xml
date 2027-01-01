@@ -3,13 +3,26 @@
   <id>urn:myweekly:catalog</id>
   <title>闲阅周刊（MyWeekly）</title>
   <subtitle>专为墨水屏与平板阅读优化的开源每周电子杂志</subtitle>
-  <updated>2026-12-30T05:12:58Z</updated>
+  <updated>2027-01-01T07:56:38Z</updated>
   <author>
     <name>闲阅周刊</name>
     <uri>https://github.com/szwgh/myweekly</uri>
   </author>
   <link rel="self" href="https://raw.githubusercontent.com/szwgh/myweekly/main/docs/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
   <link rel="start" href="https://raw.githubusercontent.com/szwgh/myweekly/main/docs/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <entry>
+    <title>闲阅周刊 No.003 (2027-01-01)</title>
+    <id>urn:myweekly:2027-01-01</id>
+    <updated>2027-01-01T09:00:00Z</updated>
+    <author><name>闲阅周刊</name></author>
+    <summary type="text">• AI 基建需求暴涨，韩国 12 月半导体出口首破 700 亿美元同比
+• The Last Shelf – A Project to Dece
+• GitHub 趋势：zhinea/tinydroid 等 10 个新项目
+• 长文全文（CC BY 4.0）：Meeting the Moment and Build</summary>
+    <link rel="http://opds-spec.org/acquisition" href="https://raw.githubusercontent.com/szwgh/myweekly/main/epub/myweekly-2027-01-01.epub" type="application/epub+zip" title="下载 EPUB 3" />
+    <link rel="http://opds-spec.org/acquisition" href="https://raw.githubusercontent.com/szwgh/myweekly/main/pdf/myweekly-2027-01-01.pdf" type="application/pdf" title="下载 PDF" />
+    <link rel="alternate" href="https://github.com/szwgh/myweekly/blob/main/md/2027-01-01/issue.md" type="text/markdown" title="查看 Markdown 源稿" />
+  </entry>
   <entry>
     <title>闲阅周刊 No.002 (2026-12-30)</title>
     <id>urn:myweekly:2026-12-30</id>
