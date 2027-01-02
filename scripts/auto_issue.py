@@ -454,7 +454,7 @@ def fetch_generic_cc_article(src: Dict[str, str], used_urls: set) -> Optional[Di
             t = strip_html(item.findtext("title") or "")
             link = (item.findtext("link") or "").strip()
             author = strip_html(item.findtext("dc:creator", default=src["name"], namespaces=ns))
-            dt = (item.findtext("pubDate") or "")[:16]
+            dt = (item.findtext("pubDate") or "").strip()
             if t and link:
                 candidates.append((t, link, author or src["name"], dt))
 
@@ -503,12 +503,20 @@ def _hn_heat_score(url: str, title: str) -> Tuple[int, int]:
 
 
 def _recency_bonus(date_str: str) -> int:
-    try:
-        d = datetime.date.fromisoformat(date_str[:10])
-        days_ago = max(0, (datetime.date.today() - d).days)
-        return max(0, 30 - days_ago)
-    except Exception:
+    s = (date_str or "").strip()
+    if not s:
         return 0
+    d: Optional[datetime.date] = None
+    try:
+        d = datetime.date.fromisoformat(s[:10])
+    except Exception:
+        try:
+            import email.utils
+            d = email.utils.parsedate_to_datetime(s).date()
+        except Exception:
+            return 0
+    days_ago = max(0, (datetime.date.today() - d).days)
+    return max(0, 30 - days_ago)
 
 
 def fetch_cc_longform(used_urls: set, issue_no: int = 0) -> Optional[Dict[str, str]]:
