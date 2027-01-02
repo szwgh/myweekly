@@ -3,13 +3,26 @@
   <id>urn:myweekly:catalog</id>
   <title>闲阅周刊（MyWeekly）</title>
   <subtitle>专为墨水屏与平板阅读优化的开源每周电子杂志</subtitle>
-  <updated>2027-01-02T13:37:55Z</updated>
+  <updated>2027-01-02T14:52:37Z</updated>
   <author>
     <name>闲阅周刊</name>
     <uri>https://github.com/szwgh/myweekly</uri>
   </author>
   <link rel="self" href="https://raw.githubusercontent.com/szwgh/myweekly/main/docs/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
   <link rel="start" href="https://raw.githubusercontent.com/szwgh/myweekly/main/docs/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <entry>
+    <title>闲阅周刊 No.004 (2027-01-02)</title>
+    <id>urn:myweekly:2027-01-02</id>
+    <updated>2027-01-02T09:00:00Z</updated>
+    <author><name>闲阅周刊</name></author>
+    <summary type="text">• 2026 年全年及 12 月汽车销量 / 交付汇总：比亚迪 460 
+• CoMaps 发布 2026.12.27 – 室内地图
+• GitHub 趋势：zhinea/tinydroid 等 10 个新项目
+• 长文全文（CC BY 4.0）：迎难而上：EFF如何捍卫网络言论自由权（全文双语译载）</summary>
+    <link rel="http://opds-spec.org/acquisition" href="https://raw.githubusercontent.com/szwgh/myweekly/main/epub/myweekly-2027-01-02.epub" type="application/epub+zip" title="下载 EPUB 3" />
+    <link rel="http://opds-spec.org/acquisition" href="https://raw.githubusercontent.com/szwgh/myweekly/main/pdf/myweekly-2027-01-02.pdf" type="application/pdf" title="下载 PDF" />
+    <link rel="alternate" href="https://github.com/szwgh/myweekly/blob/main/md/2027-01-02/issue.md" type="text/markdown" title="查看 Markdown 源稿" />
+  </entry>
   <entry>
     <title>闲阅周刊 No.003 (2027-01-01)</title>
     <id>urn:myweekly:2027-01-01</id>
