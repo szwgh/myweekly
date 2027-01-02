@@ -477,17 +477,61 @@ def fetch_generic_cc_article(src: Dict[str, str], used_urls: set) -> Optional[Di
     return None
 
 
-def fetch_cc_longform(used_urls: set, issue_no: int) -> Optional[Dict[str, str]]:
-    """Rotate across verified CC BY / CC BY-SA sources so each issue feels fresh."""
-    n = len(CC_LONGFORM_SOURCES)
-    start = issue_no % n
-    for offset in range(n):
-        src = CC_LONGFORM_SOURCES[(start + offset) % n]
+def _hn_heat_score(url: str, title: str) -> Tuple[int, int]:
+    """Query free HN Algolia API for real community heat (points, comments)."""
+    q_url = urllib.parse.quote(url.rstrip("/"))
+    data = http_get_json(f"https://hn.algolia.com/api/v1/search?query={q_url}&restrictSearchableAttributes=url&tags=story&hitsPerPage=3", timeout=8)
+    best_pts, best_cmts = 0, 0
+    if isinstance(data, dict):
+        for hit in data.get("hits", []):
+            pts = int(hit.get("points") or 0)
+            cmts = int(hit.get("num_comments") or 0)
+            if pts + cmts * 2 > best_pts + best_cmts * 2:
+                best_pts, best_cmts = pts, cmts
+    if best_pts == 0 and title:
+        q_t = urllib.parse.quote(title[:80])
+        data2 = http_get_json(f"https://hn.algolia.com/api/v1/search?query={q_t}&tags=story&hitsPerPage=3", timeout=8)
+        if isinstance(data2, dict):
+            for hit in data2.get("hits", []):
+                hit_t = str(hit.get("title") or "").lower()
+                if title[:24].lower() in hit_t:
+                    pts = int(hit.get("points") or 0)
+                    cmts = int(hit.get("num_comments") or 0)
+                    if pts + cmts * 2 > best_pts + best_cmts * 2:
+                        best_pts, best_cmts = pts, cmts
+    return best_pts, best_cmts
+
+
+def _recency_bonus(date_str: str) -> int:
+    try:
+        d = datetime.date.fromisoformat(date_str[:10])
+        days_ago = max(0, (datetime.date.today() - d).days)
+        return max(0, 30 - days_ago)
+    except Exception:
+        return 0
+
+
+def fetch_cc_longform(used_urls: set, issue_no: int = 0) -> Optional[Dict[str, str]]:
+    """Rank unused CC BY / CC BY-SA articles across all 5 sources by real community heat + recency."""
+    pool: List[Tuple[int, Dict[str, str]]] = []
+    for src in CC_LONGFORM_SOURCES:
+        # Gather top candidate from each source
         art = fetch_generic_cc_article(src, used_urls)
-        if art:
-            print(f"[info] Selected long-form from {src['name']} ({src['license']})")
-            return art
-    return None
+        if not art:
+            continue
+        pts, cmts = _hn_heat_score(art["url"], art["title"])
+        score = pts + cmts * 2 + _recency_bonus(art.get("date", ""))
+        art["heat_points"] = str(pts)
+        art["heat_comments"] = str(cmts)
+        print(f"[heat] {src['name']:22s} | score={score:4d} (pts={pts}, cmts={cmts}) | {art['title'][:50]}")
+        pool.append((score, art))
+
+    if not pool:
+        return None
+    pool.sort(key=lambda x: x[0], reverse=True)
+    best_score, best_art = pool[0]
+    print(f"[info] Selected hottest long-form: {best_art['source_name']} (score={best_score}) | {best_art['title']}")
+    return best_art
 
 
 # ---------------------------------------------------------------------------
