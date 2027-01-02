@@ -579,18 +579,23 @@ def build_issue_markdown(date_str: str, issue_no: int) -> Tuple[Path, str]:
 
         top10_lines.append(f"原文链接：{it['url']}\n")
 
-    # Section: GitHub 流行趋势
+    # Section: GitHub 流行趋势（双语简介：默认中文 + 英文原文）
     gh_lines = [
         "## 近 7 天热门开源项目\n",
-        f"> 来源：GitHub Search API | {date_str} | 阅读约 3 分钟\n",
+        f"> 来源：GitHub Search API（简介已自动翻译为双语对照） | {date_str} | 阅读约 3 分钟\n",
     ]
     if has_gh_img:
         gh_lines.append("![本周热门开源项目卡片速览](images/github_cards.png)\n")
-    gh_lines.append("| 项目 | 语言 | Stars | 简介 |")
+    gh_lines.append("| 项目 | 语言 | Stars | 简介（中英双语） |")
     gh_lines.append("| --- | --- | --- | --- |")
     for r in gh_repos:
-        desc_clean = r["desc"].replace("|", "/")[:80]
-        gh_lines.append(f"| [{r['name']}]({r['url']}) | {r['lang']} | {r['stars']} | {desc_clean} |")
+        orig_desc = r["desc"].replace("|", "/")[:180].strip()
+        zh_desc = translate_text(orig_desc, is_title=False)
+        if zh_desc and zh_desc.strip() != orig_desc:
+            bilingual = f"{zh_desc.strip()} / *{orig_desc}*"
+        else:
+            bilingual = orig_desc
+        gh_lines.append(f"| [{r['name']}]({r['url']}) | {r['lang']} | {r['stars']} | {bilingual} |")
     gh_lines.append("")
 
     # Section: 长文精选

@@ -238,22 +238,22 @@ But there is another option: the repair that makes them better. This is Kintsugi
 
 ## 近 7 天热门开源项目
 
-> 来源：GitHub Search API | 2027-01-01 | 阅读约 3 分钟
+> 来源：GitHub Search API（简介已提供中英双语对照） | 2027-01-01 | 阅读约 3 分钟
 
 ![本周热门开源项目卡片速览](images/github_cards.png)
 
-| 项目 | 语言 | Stars | 简介 |
+| 项目 | 语言 | Stars | 简介（中英双语） |
 | --- | --- | --- | --- |
-| [zhinea/tinydroid](https://github.com/zhinea/tinydroid) | Rust | 4659 | An entire Android emulator in 50 MB of RAM. Runs Android 11 apps in one process, |
-| [everettjf/PocketNT](https://github.com/everettjf/PocketNT) | C++ | 4643 | Run Windows programs on Android without a virtual machine: ARM64 natively, x64 a |
-| [DeadInternetStudios/wet-pixels](https://github.com/DeadInternetStudios/wet-pixels) | Python | 4322 | Pixel art, solved. With dynamic lighting. An AI agent skill and Python toolkit f |
-| [NarYuki/Droidmony](https://github.com/NarYuki/Droidmony) | Kotlin | 3420 | HarmonyOS as an ordinary app on arm64 Android phones: no VM, no root |
-| [constantterm/gln](https://github.com/constantterm/gln) | Lean | 3044 | 开源新项目 |
-| [andrew-babo/gflow4ai](https://github.com/andrew-babo/gflow4ai) | TypeScript | 2164 | GFlow for AI Agents — a free, open-source Windows studio that lets Claude, ChatG |
-| [mino-minomushi/NatuPy](https://github.com/mino-minomushi/NatuPy) | Python | 1835 | 自然な乳揺れを、科学する。Natural Breast Motion Physics in Python |
-| [colombo-77/Trapman](https://github.com/colombo-77/Trapman) | JavaScript | 1555 | Endless honeypot maze for AI attack agents |
-| [andrewtdiz/anime-pilot](https://github.com/andrewtdiz/anime-pilot) | TypeScript | 1377 | An anime character built from code in Clay Engine |
-| [WindySha/WinDroid](https://github.com/WindySha/WinDroid) | C++ | 1352 | Run unmodified Windows 10 Mobile (ARM64) natively on Android, inside an ordinary |
+| [zhinea/tinydroid](https://github.com/zhinea/tinydroid) | Rust | 4659 | 仅需 50 MB 内存的完整 Android 模拟器，单进程运行 Android 11 应用 / *An entire Android emulator in 50 MB of RAM. Runs Android 11 apps in one process.* |
+| [everettjf/PocketNT](https://github.com/everettjf/PocketNT) | C++ | 4643 | 无需虚拟机即可在 Android 上运行 Windows 程序：原生运行 ARM64，转译支持 x64 / *Run Windows programs on Android without a virtual machine: ARM64 natively, x64.* |
+| [DeadInternetStudios/wet-pixels](https://github.com/DeadInternetStudios/wet-pixels) | Python | 4322 | 带动态光照的像素画生成方案，面向 AI Agent 的 Skill 与 Python 工具包 / *Pixel art, solved. With dynamic lighting. An AI agent skill and Python toolkit.* |
+| [NarYuki/Droidmony](https://github.com/NarYuki/Droidmony) | Kotlin | 3420 | 以普通应用形态在 arm64 安卓手机上运行鸿蒙（HarmonyOS），无需虚拟机和 root / *HarmonyOS as an ordinary app on arm64 Android phones: no VM, no root.* |
+| [constantterm/gln](https://github.com/constantterm/gln) | Lean | 3044 | Lean 开源新项目（仓库未附英文简介） / *No description provided* |
+| [andrew-babo/gflow4ai](https://github.com/andrew-babo/gflow4ai) | TypeScript | 2164 | 面向 AI Agent 的 GFlow——免费开源的 Windows 工作台，支持接入 Claude、ChatGPT 等 / *GFlow for AI Agents — a free, open-source Windows studio for Claude, ChatGPT, etc.* |
+| [mino-minomushi/NatuPy](https://github.com/mino-minomushi/NatuPy) | Python | 1835 | 用 Python 实现的自然软体物理运动仿真库 / *自然な乳揺れを、科学する。Natural Breast Motion Physics in Python.* |
+| [colombo-77/Trapman](https://github.com/colombo-77/Trapman) | JavaScript | 1555 | 专为 AI 攻击代理设计的无尽蜜罐迷宫 / *Endless honeypot maze for AI attack agents.* |
+| [andrewtdiz/anime-pilot](https://github.com/andrewtdiz/anime-pilot) | TypeScript | 1377 | 在 Clay Engine 中完全用代码构建的二次元角色 / *An anime character built from code in Clay Engine.* |
+| [WindySha/WinDroid](https://github.com/WindySha/WinDroid) | C++ | 1352 | 在 Android 普通应用内原生运行未修改的 Windows 10 Mobile（ARM64） / *Run unmodified Windows 10 Mobile (ARM64) natively on Android, inside an ordinary app.* |
 
 ---
 
