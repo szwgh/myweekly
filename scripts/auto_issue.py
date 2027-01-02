@@ -490,27 +490,47 @@ def build_issue_markdown(date_str: str, issue_no: int) -> Tuple[Path, str]:
     gh_repos = fetch_github_trending(days=7, limit=10)
     eff_art = fetch_eff_cc_article(used_eff_urls)
 
-    # Optionally translate EFF full text when LLM key is provided
+    # Always translate non-Simplified-Chinese long-form article and keep bilingual original toggle
     eff_body = ""
+    eff_orig_title = ""
+    eff_orig_body = ""
     eff_title = "暂无新增开放许可长文"
     eff_meta = ""
     if eff_art:
-        eff_title = eff_art["title"]
-        eff_body = eff_art["body_md"]
+        eff_orig_title = eff_art["title"]
+        eff_orig_body = eff_art["body_md"]
+        eff_title = eff_orig_title
+        eff_body = eff_orig_body
         eff_meta = f"作者：{eff_art['authors']} | 出处：EFF Deeplinks（{eff_art['date']}） | 许可协议：CC BY 4.0（允许转载与翻译）"
-        if os.environ.get("LLM_API_KEY", "").strip():
-            tr = llm_chat(
-                "你是专业科技杂志译者。将以下英文 CC BY 4.0 文章完整忠实地翻译为自然流畅的简体中文 Markdown，保留小标题与链接，不要删减段落。",
-                f"# {eff_title}\n\n{eff_body[:6000]}",
-                max_tokens=3000,
-            )
-            if tr:
-                m_h = re.match(r"^#\s+(.+?)\n+", tr)
-                if m_h:
-                    eff_title = m_h.group(1).strip() + "（全文译载）"
-                    eff_body = tr[m_h.end():].strip()
-                else:
-                    eff_body = tr
+        sample = (eff_orig_title + "\n" + eff_orig_body[:500])
+        is_zh = len(re.findall(r"[\u4e00-\u9fff]", sample)) > len(sample) * 0.25
+        if not is_zh:
+            if os.environ.get("LLM_API_KEY", "").strip():
+                tr = llm_chat(
+                    "你是专业科技杂志译者。将以下英文 CC BY 4.0 文章完整忠实地翻译为自然流畅的简体中文 Markdown，保留小标题与链接，不要删减段落。",
+                    f"# {eff_orig_title}\n\n{eff_orig_body[:6000]}",
+                    max_tokens=3000,
+                )
+                if tr:
+                    m_h = re.match(r"^#\s+(.+?)\n+", tr)
+                    if m_h:
+                        eff_title = m_h.group(1).strip() + "（全文双语译载）"
+                        eff_body = tr[m_h.end():].strip()
+                    else:
+                        eff_body = tr
+            else:
+                zh_t = free_translate_en_to_zh(eff_orig_title)
+                if zh_t and zh_t != eff_orig_title:
+                    eff_title = zh_t + "（全文双语译载）"
+                zh_blocks: List[str] = []
+                for blk in re.split(r"\n{2,}", eff_orig_body):
+                    b = blk.strip()
+                    if not b:
+                        continue
+                    zh_b = free_translate_en_to_zh(b)
+                    zh_blocks.append(zh_b if zh_b else b)
+                if zh_blocks:
+                    eff_body = "\n\n".join(zh_blocks)
 
     issue_dir = ROOT_DIR / "md" / date_str
     img_dir = issue_dir / "images"
@@ -598,15 +618,26 @@ def build_issue_markdown(date_str: str, issue_no: int) -> Tuple[Path, str]:
         gh_lines.append(f"| [{r['name']}]({r['url']}) | {r['lang']} | {r['stars']} | {bilingual} |")
     gh_lines.append("")
 
-    # Section: 长文精选
+    # Section: 长文精选（非简体中文自动翻译，默认中文 + 折叠英文原文）
     if eff_art:
+        orig_title_line = f"> 原标题：{eff_orig_title}\n\n" if eff_orig_title and eff_orig_title != eff_title else ""
+        orig_toggle = ""
+        if eff_orig_body and eff_orig_body.strip() != eff_body.strip():
+            orig_toggle = (
+                "\n\n:::orig 查看英文原文 / Original English\n"
+                f"**{eff_orig_title}**\n\n"
+                f"{eff_orig_body}\n"
+                ":::\n"
+            )
         reading_block = (
             f"## {eff_title}\n\n"
+            f"{orig_title_line}"
             f"> {eff_meta}\n\n"
             "> **版权与转载说明**：本文转载自电子前哨基金会（EFF）Deeplinks 博客，"
             "依据 **Creative Commons Attribution 4.0 International (CC BY 4.0)** 许可协议发布，"
             "在注明作者、出处与许可协议的前提下允许转载与翻译。\n\n"
-            f"{eff_body}\n\n"
+            f"{eff_body}"
+            f"{orig_toggle}\n\n"
             f"> 原文链接：{eff_art['url']}\n"
             "> 许可协议：https://creativecommons.org/licenses/by/4.0/\n"
         )

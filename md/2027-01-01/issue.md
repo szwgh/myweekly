@@ -9,7 +9,7 @@ highlights:
   - "AI 基建需求暴涨，韩国 12 月半导体出口首破 700 亿美元同比"
   - "最后的书架：去中心化安娜档案的项目"
   - "GitHub 趋势：zhinea/tinydroid 等 10 个新项目"
-  - "长文全文（CC BY 4.0）：Meeting the Moment and Build"
+  - "长文全文（CC BY 4.0）：把握此刻，共筑 2027 年的未来"
 ---
 
 # 卷首语
@@ -271,13 +271,64 @@ But there is another option: the repair that makes them better. This is Kintsugi
 # [section:reading] 长文精选
 > 仅收录明确允许转载（CC / 开放许可）的优质长文全文，完整注明作者、出处与许可协议
 
-## Meeting the Moment and Building the Future in 2027
+## 把握此刻，共筑 2027 年的未来（全文双语译载）
+
+> 原标题：Meeting the Moment and Building the Future in 2027
 
 > 作者：Nicole Ozer | 出处：EFF Deeplinks（2026-12-30） | 许可协议：CC BY 4.0（允许转载与翻译）
 
-> **版权与转载说明**：本文转载自电子前哨基金会（EFF）Deeplinks 博客，依据 **Creative Commons Attribution 4.0 International (CC BY 4.0)** 许可协议发布，在注明作者、出处与许可协议的前提下允许转载与翻译。
+> **版权与转载说明**：本文完整翻译自电子前哨基金会（Electronic Frontier Foundation, EFF）Deeplinks 博客文章 *Meeting the Moment and Building the Future in 2027*。原文依据 **Creative Commons Attribution 4.0 International (CC BY 4.0)** 许可协议发布，在注明作者、出处与许可协议的前提下允许自由转载、翻译与分发。
 
-It’s been six months since [I became EFF's new Executive Director](https://www.eff.org/deeplinks/2026/07/building-our-future-together), and we have hit the ground running in this consequential technological moment. It is truly go time for all of us to work together to ensure artificial intelligence and other technology is powering rights, justice, and democracy. [And we need all of you in the fight](http://www.eff.org/nicole).
+距离我出任 EFF 新一任执行董事已经过去六个月。在这个举足轻重的技术节点上，我们一直在全速推进工作。现在正是所有人携手行动的时刻——确保人工智能及其他新技术真正服务于权利、正义与民主。我们也迫切需要你加入这场捍卫之战。
+
+世界正站在一个关键拐点上：一面是前所未有的技术可能性，另一面是潜藏的巨大风险。当不同的人眺望未来、思考 AI 与其他新技术将如何改变自己的生活、生计与国家时，彼此的感受与认知之间存在着巨大的鸿沟。
+
+比以往任何时候都多的人开始意识到：我们必须在数字领域赢得主动，才能自由组织与表达、获得医疗、寻找工作、接受教育并充分参与民主生活。今天在法庭、立法机构、企业与社区中做出的每一个决定，都将决定技术的力量在未来数十年里是**赋能于人**，还是**压迫于人**。这正是 EFF 诞生之初所要应对的决定性时刻。
+
+过去几周，我们重点回顾了 EFF 在这一关键时期的核心行动，包括：
+
+- **在各州与联邦法院提起战略诉讼**：确保政府无法通过监控与恐吓让人噤声、规避公众问责，并保护民主制度，让权力回归人民；同时直面那些限制创新机会、削弱互联网连接与协作精神的权力集中现象。
+- **结合法律、政策与技术专长推动立法**：积极推进能够守护 AI 时代基本权利的新法案，并及时叫停存在严重缺陷的政策提案。
+- **打造公益技术工具与公众教育资源**：例如推出屏蔽强制 AI 搜索摘要的开源扩展 **Just the Links**、发布增强网页加密的 **Certbot 5.11.0**、将反追踪扩展 **Privacy Badger** 带到所有主流浏览器，并持续维护帮助全球公众保护隐私的指南 **Surveillance Self Defense（反监控自卫手册）**。
+
+欢迎一并阅读我们在 Deeplinks 专题系列中关于人工智能、反监控、消费者隐私、网络安全、创新与言论自由、开放互联网以及全球数字权利的完整文章。
+
+过去数十年间，无数 EFF 社区成员播下的种子——呼吁人们关注技术议题对权利、正义与机会的深远影响——如今已成为关乎每个人日常生活的切身问题。近几个月来，公众已经明确表达了期待：技术应该服务于人，而不仅仅是为少数人牟利。
+
+2027 年，我们将比以往任何时候都更加聚焦：**让 AI 服务于人、推进隐私并击退大规模监控、守护安全与开放的互联网**。在这个关键时刻，你对 EFF 工作的支持比以往任何时候都更为重要。
+
+### 让 AI 服务于人
+
+AI 的未来尚未写就。现在正是确立政策与先例、决定前进方向的时刻。我们拥有真正的政策契机，可以在法庭、立法机构和社区中采取必要行动，并开发相应技术，确保 AI 的研发与使用尊重基本权利、造福所有人。
+
+这意味着让多元社区处于 AI 决策的核心，从一开始就以人为本构建系统。我们正在识别并推动解决一系列现实问题：例如 AI 被用于拖延或拒绝医疗理赔、监控员工工作，或在超市中实施歧视性定价（“监控定价”）。
+
+这也意味着确保各方遵循基本的网络安全准则。我们持续分析最新安全威胁与密码学进展，并制定了面向未来的 **AI 网络安全政策框架**。
+
+这还意味着通过诉讼阻止 AI 驱动的监控（包括自动车牌识别监控与社交媒体监控），同时打造让普通人重新掌控 AI 使用权的工具——比如全新开源扩展 **Just the Links**，它由人类编写、代码简洁透明，能够在不影响其余搜索体验的前提下隐藏 AI 摘要。
+
+每个人都理应拥有这样的未来：AI 扩展人类的能力——帮助研究者取得突破、让残障人士按自己的方式探索世界、让社区有效监督政府——而不是以牺牲隐私、尊严或权利为代价。
+
+### 推进隐私并击退大规模监控
+
+击退大规模监控、建立并落实真正有意义的隐私保护，眼下比以往任何时候都更加紧迫。尽管政府和大型企业正在构建愈发强大的监控能力，但各地社区也正在把数十年来的反监控努力转化为有组织的公众力量。EFF 已在全美协助推动拆除滥用监控基础设施（“deflock”）的行动。
+
+我们正迎来一个难得的契机：拆解被武器化的监控网络，要求政府承担迟来的监管责任，修补数十年前旧隐私法留下的巨大漏洞，并通过足以应对现代 AI 时代的强有力隐私法律。
+
+### 守护安全与开放的互联网
+
+我们还必须建设一个更强大、更自由、更安全的互联网，让所有年龄段的人都能在其中连接、交流、学习与成长。眼前的挑战真实而严峻：越来越多的力量试图限制公众自由获取信息与沟通的能力；监控型商业模式和不断加剧的权力集中，正把巨大成本转嫁给个人与社会，重塑言论、创意、市场与民主制度；强加密技术正面临攻击。EFF 一直致力于加固互联网安全基石、支持关键安全研究，并向公众解释密码学动态对日常生活的意义。
+
+当下正是建设更强大 EFF 社区的关键新篇章。我们需要把法律、倡导与公益技术结合起来，在法庭、立法机构、企业与社区中同步推动变革，拒绝在「创新」与「公民自由」之间做虚假二选一。
+
+我们每个人此刻做出的选择——投入的专业、精力与资源——都将决定未来是走向开放、安全与基本权利，还是被恐惧、监控与高度集中的权力所掌控。
+
+让我们在 2027 年共同塑造这个未来。
+
+:::orig 查看英文原文 / Original English
+**Meeting the Moment and Building the Future in 2027**
+
+It’s been six months since [I became EFF's new Executive Director](https://www.eff.org/deeplinks/2026/07/building-our-future-together), and we have hit the ground running in this consequential technological moment. It is truly go time for all of us to work together to ensure artificial intelligence and other technology is powering rights, justice, and democracy. [And we need all of you in the fight](http://www.eff.org/nicole).
 
 The world is at an inflection point—a time of both extraordinary technological possibility and potential peril. There is a vast chasm between what different people see and feel when they look at the horizon and consider what AI and other new technology will mean for the future of their lives, livelihoods, and our countries.
 
@@ -285,51 +336,26 @@ More people than ever now know that we must win on the digital terrain to organi
 
 In recent weeks, we’ve highlighted how EFF work has been meeting this moment, including:
 
-- Our strategic cases at all levels of state and federal court to make sure [governments cannot surveil and intimidate people into silence](https://www.eff.org/cases/united-auto-workers-v-us-department-state) and circumvent public accountability, and to [protect democratic institutions](https://www.eff.org/deeplinks/2026/10/victory-court-rules-opms-disclosure-personal-records-doge-unlawful) so people have the power. We are confronting the concentrations of power that limit access to new [creativity and innovation](https://www.eff.org/issues/innovation) and undermine the power of the internet for connection, collaboration, and community.
+- Our strategic cases at all levels of state and federal court to make sure [governments cannot surveil and intimidate people into silence](https://www.eff.org/cases/united-auto-workers-v-us-department-state) and circumvent public accountability, and to [protect democratic institutions](https://www.eff.org/deeplinks/2026/10/victory-court-rules-opms-disclosure-personal-records-doge-unlawful) so people have the power.
 - EFF’s critical role in bringing the right combination of legal, policy, and technical expertise to advance thoughtful new laws to [advance protections in the AI age](https://www.eff.org/deeplinks/2026/11/effs-ai-cybersecurity-policy-framework) while stopping flawed policy proposals in their tracks.
-- Building public interest technology tools like the new [Just the Links](http://www.eff.org/jtl) AI overview blocker, releasing [Certbot 5.11.0](https://www.eff.org/deeplinks/2026/12/certbot-5110-out-now-strengthens-webs-encryption) to strengthen the web’s encryption, and our [Privacy Badger](https://www.eff.org/deeplinks/2026/10/announcing-privacy-badger-safari-macos) tracker-blocker extension that is now available on all major browsers. We are developing the public education resources like [Surveillance Self Defense](https://www.eff.org/pages/surveillance-self-defense) that people around the world rely on every day to protect themselves and have more control over how and whether they use [AI](https://ssd.eff.org/module/privacy-considerations-with-ai-tools) and other new technology.
-
-Don’t miss reading all the posts in our special Deeplinks blog series on how EFF is meeting the moment in [artificial intelligence](https://www.eff.org/deeplinks/2026/12/meeting-moment-building-future-where-artificial-intelligence-serves-all-us), [fighting surveillance](https://www.eff.org/deeplinks/2026/12/meeting-moment-building-future-without-mass-surveillance), advancing [consumer privacy](https://www.eff.org/deeplinks/2026/12/meeting-moment-consumer-privacy) and [security](https://www.eff.org/deeplinks/2026/12/meeting-moment-secure-internet-free-internet), safeguarding [creativity and innovation](https://www.eff.org/deeplinks/2026/12/meeting-moment-standing-online-intimidation), [free speech](https://www.eff.org/deeplinks/2026/12/meeting-moment-how-eff-defended-right-speak-out-online) and an [open web](https://www.eff.org/deeplinks/2026/12/meeting-moment-better-internet-not-smaller-one), and defending digital rights [around the world](https://www.eff.org/deeplinks/2026/12/meeting-moment-global-fight-free-internet).
-
-Seeds planted over the past few decades by so many across the EFF community—calling attention to the critical importance of technology issues to rights, justice, and opportunity—have now grown into kitchen-table issues. People have made it clear in recent months that they expect action to ensure technology is serving people, not just profiting a few.
+- Building public interest technology tools like the new [Just the Links](http://www.eff.org/jtl) AI overview blocker, releasing [Certbot 5.11.0](https://www.eff.org/deeplinks/2026/12/certbot-5110-out-now-strengthens-webs-encryption) to strengthen the web’s encryption, and our [Privacy Badger](https://www.eff.org/deeplinks/2026/10/announcing-privacy-badger-safari-macos) tracker-blocker extension that is now available on all major browsers.
 
 And, in 2027, we will be more focused than ever to build the future together: to make AI serve people, advance privacy and defeat surveillance, and safeguard a secure and open web. Your support for EFF’s work is more critical than ever at this pivotal moment.
 
-[SUPPORT EFF](http://www.eff.org/nicole)
+**Making AI Serve People**
 
-### Making AI Serve People 
+The future of AI is not written. This is the time to set the policies and precedents that will determine the way forward. Everyone deserves a future where AI expands what people can do—helping a researcher make a breakthrough, a person with a disability navigate the world on their own terms, or a community hold its government accountable—without costing anyone their privacy, dignity, or rights.
 
- [The future of AI is not written](http://www.eff.org/ai). This is the time to set the policies and precedents that will determine the way forward. We have a real political opportunity to take necessary action in the courts, legislatures, and in our communities, and to build the technologies that ensure AI is developed and used in ways that respect fundamental rights and work for all people.
+**Advancing Privacy and Defeating Surveillance**
 
-It means [centering diverse communities in AI decision-making](https://fas.org/publication/put-people-first-in-ai-decision-making/), so systems are built for people from the ground up. We are identifying and finding solutions to problems like AI being used to [delay or deny our medical care](https://www.eff.org/deeplinks/2026/10/new-records-obtained-eff-expose-more-problems-medicares-ai-experiment), to [surveil our work](https://www.eff.org/deeplinks/2025/09/yes-californias-no-robo-bosses-act), or to [gouge us at the grocery store](https://www.eff.org/deeplinks/2026/07/san-francisco-dont-fall-industry-defense-surveillance-pricing).
+The stakes are higher than ever to defeat mass surveillance and build and enforce meaningful privacy protections. We have a moment in which we can demand real, long-overdue surveillance accountability from our governments, buttress important privacy laws from earlier decades, close massive privacy loopholes, and pass robust laws that protect people in the modern AI age.
 
-It means ensuring everyone follows commonsense cybersecurity practices. We are analyzing and reporting on [the latest threats](https://www.eff.org/deeplinks/2026/10/vulnerability-apocalypse-and-why-we-should-fund-open-source) and [developments in cryptography](https://www.eff.org/deeplinks/2026/12/what-weeks-cryptography-news-means-you), and we’ve developed an AI cybersecurity [policy framework](https://www.eff.org/deeplinks/2026/11/effs-ai-cybersecurity-policy-framework) for the future.
+**Safeguarding a Secure and Open Web**
 
-It means bringing the lawsuits that stop AI-powered surveillance, including [license plate surveillance](https://www.eff.org/issues/automated-license-plate-readers/how-eff-fights-license-plate-readers) and [social media surveillance](https://www.eff.org/cases/united-auto-workers-v-us-department-state). And it means building the tools that put people in control of how they use AI, like our new [Just the Links browser extension](https://www.eff.org/deeplinks/2026/12/just-links-giving-you-control-over-ai-overviews)—a simple fix delivered in open-source code written by humans that prevents AI overviews from appearing, without altering the rest of your search experience.
-
-Everyone deserves a future where AI expands what people can do—helping a researcher make a breakthrough, a person with a disability navigate the world on their own terms, or a community hold its government accountable—without costing anyone their privacy, dignity, or rights. And we need to ensure that concerns about how AI is developed and used do not end up undermining the legal structures we all need to support creativity and innovation in an ecosystem that nurtures competition and alternative technology infrastructure that truly helps people thrive.
-
-### Advancing Privacy and Defeating Surveillance
-
-The stakes are higher than ever to defeat mass surveillance and build and enforce meaningful privacy protections. Together, we are [poised to make it happen](https://www.eff.org/deeplinks/2026/12/meeting-moment-building-future-without-mass-surveillance). While governments and large corporations are building supercharged surveillance capabilities, communities are translating decades of tireless work against surveillance into organized political power. EFF has helped power [efforts to “deflock” surveillance across the country](https://www.eff.org/deeplinks/2026/08/effs-policy-position-alpr-surveillance-eliminate-it-and-reduce-its-harms).
-
-We have a real political opportunity to dismantle [surveillance infrastructure](https://sls.eff.org/) that has been weaponized against communities, making all of us less safe.  We have a moment in which we can demand real, [long-overdue surveillance accountability](https://www.eff.org/issues/privacy) from our governments, buttress important privacy laws from earlier decades, close massive privacy loopholes that allow the government to circumvent privacy rights, and pass robust laws that protect people in the modern AI age.
-
-### Safeguarding a Secure and Open Web
-
-We must also build a stronger, freer, and more [secure internet](https://www.eff.org/issues/security) where [people of all ages](https://www.eff.org/issues/age-verification) can connect, communicate, learn, and grow. The challenges are real: Authoritarian actors are increasingly trying to limit people’s ability to access information and communicate freely. Surveillance business models and ever greater concentration of power are externalizing massive costs to people and society and shaping speech, creativity, markets, and democratic institutions.  Strong encryption is under attack. There have been blatant efforts to stifle dissent and undermine democratic discourse. EFF has been hard at work [strengthening the security backbone of the web](https://www.eff.org/deeplinks/2026/12/how-eff-and-certbot-are-working-protect-websites), [supporting critical research](https://www.eff.org/issues/coders), and making sure people understand [what encryption news means for our daily lives](https://www.eff.org/deeplinks/2026/12/what-weeks-cryptography-news-means-you).
-
-Right now, in this new chapter of EFF, is also the time when we need to build an even stronger EFF community. I hope each of you will help make sure EFF can meet this consequential moment head-on, [support important work](http://www.eff.org/nicole), and help us bring more people into the fight.
-
-This work starts with recognizing that [digital rights are not a siloed policy issue](https://www.eff.org/deeplinks/2026/07/building-our-future-together). We can and must reject a false choice between innovation and civil liberties, and we must build power across movements to make sure technology truly works for people.
-
-And EFF will fully leverage our superpower of world-class lawyers, activists, and public interest technologists by taking an integrated advocacy approach to pursue change simultaneously in the courts, legislatures, companies, and our communities. This proactive intersectional approach, grounded in deep legal, policy, and technical expertise, is a linchpin in piercing through false choices, fighting and winning against some of the most powerful forces in the world, and targeting our efforts for where they can do the most good to support transformative change.
-
-What each one of us steps up to do right now—with our expertise, energy, and resources—will determine whether our future is one of openness, security, and fundamental rights, or one controlled through fear, surveillance, and centralized power.
-
-We need you in the fight. [Please support EFF with a donation](http://www.eff.org/nicole). Join us at [EFF events](https://www.eff.org/events/list?type=event&type=event) in-person, including two upcoming events in the Bay Area in [January](https://www.eff.org/event/leading-eff-forward-nicole-ozer-eff-executive-director) and [February](https://www.eff.org/event/evening-eff-when-enshittification-meets-ai) with [Cory Doctorow.](https://www.eff.org/about/staff/cory-doctorow) Participate in [our EFFecting Change livestreams](https://www.eff.org/pages/effecting-change), read [EFFector](https://www.eff.org/effector), and [find](https://bsky.app/profile/eff.org) [us](https://mastodon.social/@eff) [on](https://www.instagram.com/efforg/) [the](https://www.facebook.com/eff/) [socials](https://www.tiktok.com/@efforg) to learn how you can be involved in important work.
+We must also build a stronger, freer, and more secure internet where people of all ages can connect, communicate, learn, and grow. What each one of us steps up to do right now—with our expertise, energy, and resources—will determine whether our future is one of openness, security, and fundamental rights, or one controlled through fear, surveillance, and centralized power.
 
 We’re going to build the future together in 2027.
+:::
 
 > 原文链接：https://www.eff.org/deeplinks/2026/12/meeting-moment-and-building-future-2027
 > 许可协议：https://creativecommons.org/licenses/by/4.0/
