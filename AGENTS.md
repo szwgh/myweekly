@@ -55,12 +55,14 @@ python3 scripts/build_issue.py md/<YYYY-MM-DD>
 python3 scripts/validate_epub.py epub/myweekly-<YYYY-MM-DD>.epub
 ```
 
-## 开放许可长文白名单（优先选用）
+## 开放许可长文白名单（多源自动轮换）
 
-- **EFF Deeplinks**（`https://www.eff.org/deeplinks`）：`CC BY 4.0`（支持 `.md` 原文端点）
-- **Our World in Data**（`https://ourworldindata.org/`）：`CC BY 4.0`
-- **Wikipedia / Wikimedia**（`CC BY-SA 4.0`）：注明协议与修订链接
-- **其他明确声明 `CC BY` / `CC BY-SA` / 公有领域 / MIT / 允许全文转载** 的博客与开源基金会文章
+- **Our World in Data**（`https://ourworldindata.org/atom.xml`）：`CC BY 4.0`
+- **Mozilla Hacks**（`https://hacks.mozilla.org/feed/`）：`CC BY-SA 3.0`
+- **Wikimedia Diff**（`https://diff.wikimedia.org/feed/`）：`CC BY-SA 4.0`
+- **Creative Commons Blog**（`https://creativecommons.org/feed/`）：`CC BY 4.0`
+- **EFF Deeplinks**（`https://www.eff.org/rss/updates.xml`）：`CC BY 4.0`（支持 `.md` 原文端点）
+- *（注意：跳过 `CC BY-ND` 禁止演绎/翻译的来源；其他明确声明 `CC BY` / `CC BY-SA` / 公有领域 / MIT 的文章均可收录）*
 
 ## 发布流程（每周五 09:00 定时出刊）
 

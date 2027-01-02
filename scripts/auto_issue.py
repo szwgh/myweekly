@@ -342,6 +342,50 @@ def fetch_rss_items(url: str, source: str, limit: int = 6) -> List[Dict[str, str
     return dedup_items(out)
 
 
+CC_LONGFORM_SOURCES = [
+    {
+        "key": "owid",
+        "name": "Our World in Data",
+        "feed": "https://ourworldindata.org/atom.xml",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "kind": "atom",
+    },
+    {
+        "key": "mozilla",
+        "name": "Mozilla Hacks",
+        "feed": "https://hacks.mozilla.org/feed/",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "kind": "rss",
+    },
+    {
+        "key": "wikimedia",
+        "name": "Wikimedia Diff",
+        "feed": "https://diff.wikimedia.org/feed/",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "kind": "rss",
+    },
+    {
+        "key": "cc",
+        "name": "Creative Commons Blog",
+        "feed": "https://creativecommons.org/feed/",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "kind": "rss",
+    },
+    {
+        "key": "eff",
+        "name": "EFF Deeplinks",
+        "feed": "https://www.eff.org/rss/updates.xml",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "kind": "eff",
+    },
+]
+
+
 def fetch_eff_cc_article(used_urls: set) -> Optional[Dict[str, str]]:
     xml_text = http_get("https://www.eff.org/rss/updates.xml")
     if not xml_text:
@@ -367,15 +411,82 @@ def fetch_eff_cc_article(used_urls: set) -> Optional[Dict[str, str]]:
         else:
             authors = str(authors_raw or "EFF")
         date_str = str(fm.get("date", ""))[:10] or datetime.date.today().isoformat()
-        # Strip leading H1 matching title
         body = re.sub(r"^#\s+.+\n+", "", body.strip()).strip()
         return {
+            "source_name": "EFF Deeplinks",
+            "license": "CC BY 4.0",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/",
             "title": title,
             "authors": authors,
             "date": date_str,
             "url": link,
             "body_md": body,
         }
+    return None
+
+
+def fetch_generic_cc_article(src: Dict[str, str], used_urls: set) -> Optional[Dict[str, str]]:
+    if src["kind"] == "eff":
+        return fetch_eff_cc_article(used_urls)
+
+    xml_text = http_get(src["feed"], timeout=15)
+    if not xml_text:
+        return None
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return None
+
+    candidates: List[Tuple[str, str, str, str]] = []  # (title, link, author, date)
+    if src["kind"] == "atom":
+        ns = {"a": "http://www.w3.org/2005/Atom"}
+        for entry in root.findall(".//a:entry", ns)[:10]:
+            t = strip_html(entry.findtext("a:title", default="", namespaces=ns))
+            l_el = entry.find("a:link", ns)
+            link = l_el.attrib.get("href", "").strip() if l_el is not None else ""
+            author = strip_html(entry.findtext("a:author/a:name", default=src["name"], namespaces=ns))
+            dt = (entry.findtext("a:updated", default="", namespaces=ns) or "")[:10]
+            if t and link:
+                candidates.append((t, link, author or src["name"], dt))
+    else:
+        ns = {"dc": "http://purl.org/dc/elements/1.1/"}
+        for item in root.findall(".//item")[:10]:
+            t = strip_html(item.findtext("title") or "")
+            link = (item.findtext("link") or "").strip()
+            author = strip_html(item.findtext("dc:creator", default=src["name"], namespaces=ns))
+            dt = (item.findtext("pubDate") or "")[:16]
+            if t and link:
+                candidates.append((t, link, author or src["name"], dt))
+
+    for title, link, author, dt in candidates:
+        if link in used_urls:
+            continue
+        paras = fetch_article_paragraphs(link, max_paras=16, max_chars=4500)
+        if len(paras) < 3:
+            continue
+        return {
+            "source_name": src["name"],
+            "license": src["license"],
+            "license_url": src["license_url"],
+            "title": title,
+            "authors": author,
+            "date": dt or datetime.date.today().isoformat(),
+            "url": link,
+            "body_md": "\n\n".join(paras),
+        }
+    return None
+
+
+def fetch_cc_longform(used_urls: set, issue_no: int) -> Optional[Dict[str, str]]:
+    """Rotate across verified CC BY / CC BY-SA sources so each issue feels fresh."""
+    n = len(CC_LONGFORM_SOURCES)
+    start = issue_no % n
+    for offset in range(n):
+        src = CC_LONGFORM_SOURCES[(start + offset) % n]
+        art = fetch_generic_cc_article(src, used_urls)
+        if art:
+            print(f"[info] Selected long-form from {src['name']} ({src['license']})")
+            return art
     return None
 
 
@@ -488,7 +599,7 @@ def existing_issue_meta() -> Tuple[int, set]:
             m = re.search(r"^issue:\s*(\d+)", text, re.MULTILINE)
             if m:
                 max_no = max(max_no, int(m.group(1)))
-            for u in re.findall(r"https://www\.eff\.org/deeplinks/[^\s)>]+", text):
+            for u in re.findall(r"https://(?:www\.eff\.org/deeplinks|ourworldindata\.org|hacks\.mozilla\.org|diff\.wikimedia\.org|creativecommons\.org)/[^\s)>]+", text):
                 used_urls.add(u.strip())
     return max_no, used_urls
 
@@ -506,7 +617,7 @@ def build_issue_markdown(date_str: str, issue_no: int) -> Tuple[Path, str]:
     reddit_ai = translate_titles_if_enabled(reddit_ai)
     hn_top = translate_titles_if_enabled(fetch_hn_top(limit=10))
     gh_repos = fetch_github_trending(days=7, limit=10)
-    eff_art = fetch_eff_cc_article(used_eff_urls)
+    eff_art = fetch_cc_longform(used_eff_urls, issue_no)
 
     # Always translate non-Simplified-Chinese long-form article and keep bilingual original toggle
     eff_body = ""
@@ -514,12 +625,18 @@ def build_issue_markdown(date_str: str, issue_no: int) -> Tuple[Path, str]:
     eff_orig_body = ""
     eff_title = "暂无新增开放许可长文"
     eff_meta = ""
+    eff_source_name = "EFF Deeplinks"
+    eff_license = "CC BY 4.0"
+    eff_license_url = "https://creativecommons.org/licenses/by/4.0/"
     if eff_art:
         eff_orig_title = eff_art["title"]
         eff_orig_body = eff_art["body_md"]
         eff_title = eff_orig_title
         eff_body = eff_orig_body
-        eff_meta = f"作者：{eff_art['authors']} | 出处：EFF Deeplinks（{eff_art['date']}） | 许可协议：CC BY 4.0（允许转载与翻译）"
+        eff_source_name = eff_art.get("source_name", "EFF Deeplinks")
+        eff_license = eff_art.get("license", "CC BY 4.0")
+        eff_license_url = eff_art.get("license_url", "https://creativecommons.org/licenses/by/4.0/")
+        eff_meta = f"作者：{eff_art['authors']} | 出处：{eff_source_name}（{eff_art['date']}） | 许可协议：{eff_license}（允许转载与翻译）"
         sample = (eff_orig_title + "\n" + eff_orig_body[:500])
         is_zh = len(re.findall(r"[\u4e00-\u9fff]", sample)) > len(sample) * 0.25
         if not is_zh:
@@ -651,20 +768,20 @@ def build_issue_markdown(date_str: str, issue_no: int) -> Tuple[Path, str]:
             f"## {eff_title}\n\n"
             f"{orig_title_line}"
             f"> {eff_meta}\n\n"
-            "> **版权与转载说明**：本文转载自电子前哨基金会（EFF）Deeplinks 博客，"
-            "依据 **Creative Commons Attribution 4.0 International (CC BY 4.0)** 许可协议发布，"
+            f"> **版权与转载说明**：本文转载自 **{eff_source_name}**，"
+            f"依据 **{eff_license}** 开放许可协议发布，"
             "在注明作者、出处与许可协议的前提下允许转载与翻译。\n\n"
             f"{eff_body}"
             f"{orig_toggle}\n\n"
             f"> 原文链接：{eff_art['url']}\n"
-            "> 许可协议：https://creativecommons.org/licenses/by/4.0/\n"
+            f"> 许可协议：{eff_license_url}\n"
         )
     else:
         reading_block = (
             "## 本期开放许可长文导读\n\n"
             f"> {date_str}\n\n"
-            "本周暂无新增 EFF 开放许可全文，可访问 EFF Deeplinks（CC BY 4.0）或 Our World in Data（CC BY 4.0）浏览往期长文。\n\n"
-            "> 原文链接：https://www.eff.org/deeplinks\n"
+            "本周暂无新增开放许可长文，可访问 Our World in Data、Mozilla Hacks、Wikimedia Diff、Creative Commons 或 EFF Deeplinks 浏览往期长文。\n\n"
+            "> 原文链接：https://ourworldindata.org/\n"
         )
 
     md_content = f"""---
