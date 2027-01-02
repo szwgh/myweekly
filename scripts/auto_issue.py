@@ -127,24 +127,22 @@ def llm_chat(system_prompt: str, user_prompt: str, max_tokens: int = 1800) -> Op
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with urllib.request.urlopen(req, timeout=90) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            return data["choices"][0]["message"]["content"].strip()
+            msg = data["choices"][0].get("message") or {}
+            content = (msg.get("content") or "").strip()
+            return content if content else None
     except Exception as exc:
         print(f"[warn] LLM call failed: {exc}", file=sys.stderr)
         return None
 
 
-def free_translate_en_to_zh(text: str) -> Optional[str]:
-    """Translate short/medium English text to Simplified Chinese using free endpoints."""
+def google_translate_en_to_zh(text: str) -> Optional[str]:
     text = (text or "").strip()
     if not text:
         return None
-    # Skip if already mostly Chinese
     if len(re.findall(r"[\u4e00-\u9fff]", text)) > len(text) * 0.25:
         return text
-
-    # 1. Google Translate free endpoint (usually works on clean CI runner IPs)
     for client in ("gtx", "dict-chrome-ex"):
         try:
             q = urllib.parse.quote(text[:1400])
@@ -157,8 +155,13 @@ def free_translate_en_to_zh(text: str) -> Optional[str]:
                     return res
         except Exception:
             pass
+    return None
 
-    # 2. MyMemory free REST endpoint (contact email increases daily quota)
+
+def mymemory_translate_en_to_zh(text: str) -> Optional[str]:
+    text = (text or "").strip()
+    if not text:
+        return None
     try:
         q = urllib.parse.quote(text[:480])
         url = f"https://api.mymemory.translated.net/get?q={q}&langpair=en|zh-CN&de=szwgh@users.noreply.github.com"
@@ -170,23 +173,38 @@ def free_translate_en_to_zh(text: str) -> Optional[str]:
                 return html.unescape(tr)
     except Exception:
         pass
-
     return None
+
+
+def free_translate_en_to_zh(text: str) -> Optional[str]:
+    """Translate English -> Simplified Chinese: Google Translate -> LLM_API_KEY (fallback) -> MyMemory."""
+    return translate_text(text, is_title=False)
 
 
 def translate_text(text: str, is_title: bool = False) -> Optional[str]:
     if not text or not text.strip():
         return None
+    if len(re.findall(r"[\u4e00-\u9fff]", text)) > len(text) * 0.25:
+        return text.strip()
+
+    # 1. Google Translate free endpoint first
+    gt = google_translate_en_to_zh(text)
+    if gt:
+        return gt
+
+    # 2. Fallback to configured LLM_API_KEY (e.g. SenseNova 6.9 Flash)
     if os.environ.get("LLM_API_KEY", "").strip():
         sys_p = (
             "你是专业科技周刊编辑。把下列英文标题翻译成简洁自然的简体中文，保留专有名词/模型名/项目名。只输出译文。"
             if is_title
             else "你是专业科技周刊译者。把下列英文段落忠实流畅地翻译成简体中文，保留专有名词/代码/数字。只输出译文。"
         )
-        res = llm_chat(sys_p, text[:3500], max_tokens=1600)
+        res = llm_chat(sys_p, text[:3500], max_tokens=2048)
         if res:
             return res.strip()
-    return free_translate_en_to_zh(text)
+
+    # 3. Final free fallback: MyMemory
+    return mymemory_translate_en_to_zh(text)
 
 
 def fetch_article_paragraphs(url: str, max_paras: int = 4, max_chars: int = 1200) -> List[str]:
