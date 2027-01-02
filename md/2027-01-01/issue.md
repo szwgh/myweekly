@@ -7,7 +7,7 @@ period: "2027-W53 (12.26 – 01.01)"
 editor: "闲阅周刊"
 highlights:
   - "AI 基建需求暴涨，韩国 12 月半导体出口首破 700 亿美元同比"
-  - "The Last Shelf – A Project to Dece"
+  - "最后的书架：去中心化安娜档案的项目"
   - "GitHub 趋势：zhinea/tinydroid 等 10 个新项目"
   - "长文全文（CC BY 4.0）：Meeting the Moment and Build"
 ---
@@ -41,65 +41,181 @@ highlights:
 
 ## 本周全网热度 Top 10
 
-> 来源：Hacker News 等公开榜单（已去重） | 2027-01-01 | 阅读约 4 分钟
+> 来源：Hacker News 等公开榜单（已去重；默认展示中文译文，点击可展开英文原文） | 2027-01-01 | 阅读约 8 分钟
 
-### 1. The Last Shelf – A Project to Decentralize Anna's Archive {#top-1}
+### 1. 最后的书架：去中心化安娜档案（Anna's Archive）的项目 {#top-1}
+
+> 原标题：The Last Shelf – A Project to Decentralize Anna's Archive
 
 热度评分：**342** · 评论数：**68**
 
+支持检索 1.57 亿本图书与论文，并只按需下载你想要的那一本。有些书已经濒临绝版——你愿意借出多少硬盘空间来守护它们？各大数字图书馆通常以大型种子包（torrent）的形式共享藏书，一旦最后一个做种的人离线，这批书就再也无法下载。
+
+:::orig 查看英文原文 / Original English
+**The Last Shelf – A Project to Decentralize Anna's Archive**
+
+Search 157 million books and papers, and download only the one you want.
+
+Some books are almost gone. How much disk space can you lend them?
+
+Libraries share their books in big bundles called torrents. When the last person sharing one leaves, its books can’t be downloaded.
+:::
+
 原文链接：https://thelastshelf.org/
 
-### 2. River-1-Base: 2.66T-parameter open-weight model {#top-2}
+### 2. River-1-Base：2.66 万亿参数开源权重基础模型 {#top-2}
+
+> 原标题：River-1-Base: 2.66T-parameter open-weight model
 
 热度评分：**799** · 评论数：**193**
 
+团队正式发布 **River-1-Base**——一款总参数高达 **2.66 万亿**的开源权重基础模型，每个 Token 仅激活 **528 亿参数（50 倍稀疏度）**，原生支持 **100 万 Token 上下文**。该模型由仅 4 人团队在约 60 天内于 NVIDIA GB300 GPU 上端到端训练完成。
+
+:::orig 查看英文原文 / Original English
+**River-1-Base: 2.66T-parameter open-weight model**
+
+Today we are releasing River-1-Base, a 2.66-trillion-parameter open-weight foundation model that activates 52.8B parameters per token (50× sparsity) with a native 1M-token context. Built end-to-end by a team of 4 in ~60 days on NVIDIA GB300 GPUs.
+
+Developed in the United States, River-1-Base advances two core goals at River: making frontier open-weight models practical comes down to two numbers that multiply together during pretraining.
+:::
+
 原文链接：https://river.ai/river-1-base
 
-### 3. Dow dumped record amount of likely cancer-causing toxin into Mississippi River {#top-3}
+### 3. 陶氏化学被曝向密西西比河排放创纪录疑似致癌毒素 {#top-3}
+
+> 原标题：Dow dumped record amount of likely cancer-causing toxin into Mississippi River
 
 热度评分：**55** · 评论数：**7**
 
+据 Floodlight 与《卫报》联合调查报道，陶氏化学占地 2000 英亩的哈恩维尔工厂曾在 2024 年发生大规模 1,4-二氧六环有毒物质泄漏事件，直至近日才被公众知晓。报道发出后，路易斯安那州卫生部门与两家地方水务机构已承诺检测该地区饮用水，陶氏化学将承担部分检测费用；当地律师也已向其发出法律诉讼意向通知。
+
+:::orig 查看英文原文 / Original English
+**Dow dumped record amount of likely cancer-causing toxin into Mississippi River**
+
+Dow’s 2,000-acre Hahnville facility was the site of a massive toxic release of 1,4-dioxane in 2024. The incident escaped public notice until now. This article was produced in partnership between Floodlight and The Guardian.
+
+UPDATE: Louisiana's health department and two parish water agencies committed to testing the region’s drinking water, with Dow paying for some of the testing. Lawyers in St. Charles Parish have sent Dow a notice of intent to sue.
+:::
+
 原文链接：https://floodlightnews.org/dow-dioxane-mississippi-river-louisiana/
 
-### 4. Squid reveal a different evolutionary route to complex nervous systems {#top-4}
+### 4. 鱿鱼揭示了复杂神经系统演化的另一条路径 {#top-4}
+
+> 原标题：Squid reveal a different evolutionary route to complex nervous systems
 
 热度评分：**74** · 评论数：**5**
 
+鱿鱼正在挑战关于复杂大脑发育的传统认知。孵化后短短数月内，头足类动物的大脑体积可增长至原来的 **200 多倍**。研究短尾鱿鱼幼体的科学家最新追踪发现，它们的新神经元来自一个此前鲜少被研究的器官，在那里生成后再迁入大脑；这与大多数脊椎动物直接在脑内特定区域生成新神经元的机制截然不同。
+
+:::orig 查看英文原文 / Original English
+**Squid reveal a different evolutionary route to complex nervous systems**
+
+Squid are challenging long-held ideas about how complex brains develop, revealing a different evolutionary route to building a sophisticated nervous system.
+
+Within months of hatching, a cephalopod’s brain can grow to more than 200 times its original size. Scientists studying newly hatched bobtail squid have now traced the supply of new neurons to a little-studied organ where the cells are produced before migrating into the brain.
+:::
+
 原文链接：https://scitechdaily.com/squid-are-breaking-the-rules-of-how-brains-grow/
 
-### 5. Another jaguar spotted in Arizona, raising hope for species in US {#top-5}
+### 5. 亚利桑那州再度发现野生美洲虎踪迹，重燃北美物种保护希望 {#top-5}
+
+> 原标题：Another jaguar spotted in Arizona, raising hope for species in US
 
 热度评分：**39** · 评论数：**8**
 
+美联社报道，美国亚利桑那州再次拍摄到野生美洲虎活动画面，为这一濒危物种在美墨边境栖息地的恢复带来了新的希望。*（注：美联社原页启用了反爬访问限制 `403`，仅展示标题导读，详情可点击下方链接。）*
+
+:::orig 查看英文原文 / Original English
+**Another jaguar spotted in Arizona, raising hope for species in US**
+
+Source page returned HTTP 403 to automated fetch. Visit the original AP News link below for the full report.
+:::
+
 原文链接：https://apnews.com/article/jaguar-cat-arizona-mexico-habitat-wildlife-e240d2941b9e2d561b449fbe5e732c91
 
-### 6. Bliss lies on the other side of boredom {#top-6}
+### 6. 极致的愉悦，就藏在彻底的无聊之后 {#top-6}
+
+> 原标题：Bliss lies on the other side of boredom
 
 热度评分：**84** · 评论数：**6**
 
+作者 Henrik Karlsson 探讨了**注意力、意义与无聊**之间的深层联系，开篇引用作家大卫·福斯特·华莱士的笔记：「当你穿越那片令人窒息的无聊之后，剩下的就是对活着与拥有意识这一礼物的、每一秒都在涌动的喜悦与感恩。」文章并回忆了作者 2010 年在地下四层无窗隔间通读七大本枯燥医疗档案时获得的奇特阅读体验。
+
+:::orig 查看英文原文 / Original English
+**Bliss lies on the other side of boredom**
+
+Bliss—a second-by-second joy and gratitude at the gift of being alive, conscious—lies on the other side of crushing, crushing boredom. (David Foster Wallace, in the working notes to The Pale King.)
+
+I’ve had many mind-bending literary experiences in my life, but none comes close to the event on the night of November 13, 2010, when I was tasked to read seven binders in a windowless cubicle, four stories underground, at a medical factory.
+:::
+
 原文链接：https://www.henrikkarlsson.xyz/p/boredom
 
-### 7. Claude Sift Beacon Evidence {#top-7}
+### 7. Claude 桌面端缓存证据：被 CNAME 伪装加载的 Sift 追踪器 {#top-7}
+
+> 原标题：Claude Sift Beacon Evidence
 
 热度评分：**857** · 评论数：**606**
 
+开发者在 GitHub 公开了从 macOS 版 Claude Desktop 原始 Chromium 缓存中提取的文件证据，指出其通过第一方 **CNAME 伪装**（`s-cdn.anthropic.com` → `b-0.hexagon-cdn.com`）加载第三方风控追踪服务 **Sift Science**。作者说明，Anthropic 确已在子处理商清单中列出 Sift 用于「欺诈与滥用检测」，本仓库主要展示这一伪装加载机制及其默认页面信标的数据流向，在 HN 引发 600+ 条热议。
+
+:::orig 查看英文原文 / Original English
+**Raw Claude Desktop Cache Evidence: Sift Science (`s-cdn.anthropic.com`)**
+
+Unedited Chromium Simple Cache (`*_0`) files extracted from macOS Claude Desktop showing third-party fraud tracker Sift Science loaded via CNAME cloaking (`s-cdn.anthropic.com` → `b-0.hexagon-cdn.com`).
+
+Context: Anthropic lists Sift on its public Subprocessor List for "Fraud and abuse detection." What these raw files demonstrate is (1) first-party CNAME cloaking behind `s-cdn.anthropic.com`, and (2) what Sift’s default page-view beacon receives.
+:::
+
 原文链接：https://github.com/DavidBellamy/claude-sift-beacon-evidence
 
-### 8. "Read Kierkegaard. and Flush." {#top-8}
+### 8. 《读克尔凯郭尔，然后冲马桶》——个人回忆散文 {#top-8}
+
+> 原标题："Read Kierkegaard. and Flush."
 
 热度评分：**10** · 评论数：**0**
 
+作家 Judith Hannah Weiss 发表在 Oldster Magazine 的动人回忆散文。她回忆起自己在癌症晚期的父亲病床前担任夜班照护的岁月——父亲被病痛折磨得瘦骨嶙峋，临终前却留下了一句让人哭笑不得又刻骨铭心的话：「读克尔凯郭尔，然后冲马桶。」
+
+:::orig 查看英文原文 / Original English
+**"Read Kierkegaard. and Flush."**
+
+Judith Hannah Weiss recalls her father’s last words, and her life as a child. I get home at 7 for my other job, the evening shift, as my father’s night nurse. Cancer has racked, ravaged, reduced him to stretched skin on bone.
+:::
+
 原文链接：https://oldster.substack.com/p/read-kierkegaard-and-flush
 
-### 9. Optimus Gen 3 plays soccer [video] {#top-9}
+### 9. 特斯拉 Optimus Gen 3 人形机器人踢足球演示视频 {#top-9}
+
+> 原标题：Optimus Gen 3 plays soccer [video]
 
 热度评分：**94** · 评论数：**71**
 
+一段展示 **Optimus Gen 3** 人形机器人参与踢足球动作的视频在 Hacker News 引发关于具身智能步态控制、动态平衡与商业化落地的热议。*（注：原帖为 YouTube 视频链接，无文本正文，请点击下方链接观看。）*
+
+:::orig 查看英文原文 / Original English
+**Optimus Gen 3 plays soccer [video]**
+
+This HN submission links directly to a YouTube video without article text.
+:::
+
 原文链接：https://www.youtube.com/watch?v=QdqXwaX1sqg
 
-### 10. The Joy of Kintsugi {#top-10}
+### 10. 金缮（Kintsugi）的乐趣：让破损之物变得更坚韧 {#top-10}
+
+> 原标题：The Joy of Kintsugi
 
 热度评分：**50** · 评论数：**8**
+
+作者写道，平时看到破损的东西总会觉得透着一股伤感——它提醒人们那场意外、或是没钱更换、又或是懒得丢掉。但还有另一种选择：**用修复让它变得比原来更好**。这正是「金缮」的精神：不只是欣赏残缺之美，更是欣赏**加固与韧性之美**。
+
+:::orig 查看英文原文 / Original English
+**The Joy of Kintsugi**
+
+I usually find that broken things have a sad energy. I notice them as I pass, and am reminded of the accident that broke them, or the lack of resources to replace them, or the lack of bothering to dispose of them.
+
+But there is another option: the repair that makes them better. This is Kintsugi, except rather than beauty-in-brokenness, it’s the beauty of re-enforcement and resilience.
+:::
 
 原文链接：https://www.autodidacts.io/the-joy-of-kintsugi/
 

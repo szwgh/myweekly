@@ -354,3 +354,28 @@ a {
   color: #444444;
   text-align: center;
 }
+
+/* ---------- 双语切换（默认中文，点击展开英文原文） ---------- */
+details.bilingual-orig {
+  margin: 0.55em 0 0.9em 0;
+  padding: 0.35em 0.65em;
+  border-left: 2px solid #888888;
+  background-color: #f6f6f6;
+  font-size: 0.86em;
+  color: #333333;
+}
+
+details.bilingual-orig summary {
+  font-family: "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  font-size: 0.85em;
+  font-weight: bold;
+  color: #222222;
+  cursor: pointer;
+}
+
+.bilingual-orig-body {
+  margin-top: 0.45em;
+  padding-top: 0.35em;
+  border-top: 1px dashed #bbbbbb;
+  color: #444444;
+}

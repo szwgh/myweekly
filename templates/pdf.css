@@ -369,3 +369,28 @@ a {
   color: #444444;
   text-align: center;
 }
+
+/* ---------- 双语对照（默认中文在前，英文原文折叠/弱化在后） ---------- */
+details.bilingual-orig {
+  margin: 3.5pt 0 7pt 0;
+  padding: 3.5pt 6pt;
+  border-left: 1.5pt solid #999999;
+  background: #f6f6f6;
+  font-size: 7.4pt;
+  line-height: 1.45;
+  color: #444444;
+}
+
+details.bilingual-orig summary {
+  font-family: "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  font-size: 7.2pt;
+  font-weight: bold;
+  color: #333333;
+}
+
+.bilingual-orig-body {
+  margin-top: 3pt;
+  padding-top: 2.5pt;
+  border-top: 0.5pt dashed #bbbbbb;
+  color: #555555;
+}

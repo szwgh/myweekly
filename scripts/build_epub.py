@@ -357,6 +357,24 @@ def md_to_xhtml(md_text: str, image_resolver=None) -> str:
             i += 1
             continue
 
+        # Bilingual collapsible block: :::orig [label] ... :::
+        if stripped.startswith(":::orig"):
+            summary_label = stripped[len(":::orig"):].strip() or "查看英文原文 / Original English"
+            i += 1
+            inner_lines: List[str] = []
+            while i < n and lines[i].strip() != ":::":
+                inner_lines.append(lines[i])
+                i += 1
+            i += 1  # consume closing :::
+            inner_html = md_to_xhtml("\n".join(inner_lines), image_resolver)
+            out.append(
+                '<details class="bilingual-orig">'
+                f'<summary>{xml_escape(summary_label)}</summary>'
+                f'<div class="bilingual-orig-body">{inner_html}</div>'
+                '</details>'
+            )
+            continue
+
         # Fenced code block
         if stripped.startswith("```"):
             i += 1

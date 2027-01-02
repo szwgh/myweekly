@@ -135,26 +135,112 @@ def llm_chat(system_prompt: str, user_prompt: str, max_tokens: int = 1800) -> Op
         return None
 
 
+def free_translate_en_to_zh(text: str) -> Optional[str]:
+    """Translate short/medium English text to Simplified Chinese using free endpoints."""
+    text = (text or "").strip()
+    if not text:
+        return None
+    # Skip if already mostly Chinese
+    if len(re.findall(r"[\u4e00-\u9fff]", text)) > len(text) * 0.25:
+        return text
+
+    # 1. Google Translate free endpoint (usually works on clean CI runner IPs)
+    for client in ("gtx", "dict-chrome-ex"):
+        try:
+            q = urllib.parse.quote(text[:1400])
+            url = f"https://translate.googleapis.com/translate_a/single?client={client}&sl=en&tl=zh-CN&dt=t&q={q}"
+            raw = http_get(url, timeout=10)
+            if raw:
+                data = json.loads(raw)
+                res = "".join(seg[0] for seg in data[0] if seg and seg[0]).strip()
+                if res:
+                    return res
+        except Exception:
+            pass
+
+    # 2. MyMemory free REST endpoint (contact email increases daily quota)
+    try:
+        q = urllib.parse.quote(text[:480])
+        url = f"https://api.mymemory.translated.net/get?q={q}&langpair=en|zh-CN&de=szwgh@users.noreply.github.com"
+        raw = http_get(url, timeout=10)
+        if raw:
+            data = json.loads(raw)
+            tr = (data.get("responseData") or {}).get("translatedText", "").strip()
+            if tr and "MYMEMORY WARNING" not in tr.upper():
+                return html.unescape(tr)
+    except Exception:
+        pass
+
+    return None
+
+
+def translate_text(text: str, is_title: bool = False) -> Optional[str]:
+    if not text or not text.strip():
+        return None
+    if os.environ.get("LLM_API_KEY", "").strip():
+        sys_p = (
+            "你是专业科技周刊编辑。把下列英文标题翻译成简洁自然的简体中文，保留专有名词/模型名/项目名。只输出译文。"
+            if is_title
+            else "你是专业科技周刊译者。把下列英文段落忠实流畅地翻译成简体中文，保留专有名词/代码/数字。只输出译文。"
+        )
+        res = llm_chat(sys_p, text[:3500], max_tokens=1600)
+        if res:
+            return res.strip()
+    return free_translate_en_to_zh(text)
+
+
+def fetch_article_paragraphs(url: str, max_paras: int = 4, max_chars: int = 1200) -> List[str]:
+    """Fetch readable body paragraphs from an article URL with graceful fallback."""
+    if not url or any(skip in url for skip in ("youtube.com", "youtu.be", "twitter.com", "x.com", ".pdf")):
+        return []
+    raw = http_get(url, timeout=12)
+    if not raw:
+        return []
+    # Strip scripts, styles, nav, header, footer
+    cleaned = re.sub(r"(?is)<(script|style|noscript|svg|nav|header|footer|aside)[^>]*>.*?</\1>", " ", raw)
+    paras: List[str] = []
+    total = 0
+    for m in re.finditer(r"(?is)<p[^>]*>(.*?)</p>", cleaned):
+        p = strip_html(m.group(1))
+        if len(p) < 60:
+            continue
+        if any(noise in p.lower() for noise in ("cookie", "subscribe to our newsletter", "all rights reserved", "sign in to continue")):
+            continue
+        paras.append(p)
+        total += len(p)
+        if len(paras) >= max_paras or total >= max_chars:
+            break
+    return paras
+
+
 def translate_titles_if_enabled(items: List[Dict[str, str]]) -> List[Dict[str, str]]:
-    if not items or not os.environ.get("LLM_API_KEY", "").strip():
+    if not items:
         return items
-    numbered = "\n".join(f"{i+1}. {it['title']}" for i, it in enumerate(items))
-    reply = llm_chat(
-        "你是专业科技周刊编辑。把下列英文标题翻译成简洁自然的简体中文，保留专有名词/模型名/项目名。按原编号逐行输出，不要加多余说明。",
-        numbered,
-        max_tokens=1000,
-    )
-    if not reply:
-        return items
-    mapping: Dict[int, str] = {}
-    for ln in reply.splitlines():
-        m = re.match(r"^\s*(\d+)\.\s*(.+?)\s*$", ln)
-        if m:
-            mapping[int(m.group(1))] = m.group(2).strip()
-    for i, it in enumerate(items):
-        if (i + 1) in mapping:
+    if os.environ.get("LLM_API_KEY", "").strip():
+        numbered = "\n".join(f"{i+1}. {it['title']}" for i, it in enumerate(items))
+        reply = llm_chat(
+            "你是专业科技周刊编辑。把下列英文标题翻译成简洁自然的简体中文，保留专有名词/模型名/项目名。按原编号逐行输出，不要加多余说明。",
+            numbered,
+            max_tokens=1000,
+        )
+        if reply:
+            mapping: Dict[int, str] = {}
+            for ln in reply.splitlines():
+                m = re.match(r"^\s*(\d+)\.\s*(.+?)\s*$", ln)
+                if m:
+                    mapping[int(m.group(1))] = m.group(2).strip()
+            for i, it in enumerate(items):
+                if (i + 1) in mapping:
+                    it["title_orig"] = it["title"]
+                    it["title"] = mapping[i + 1]
+            return items
+
+    # Free fallback per title
+    for it in items:
+        zh = free_translate_en_to_zh(it["title"])
+        if zh and zh != it["title"]:
             it["title_orig"] = it["title"]
-            it["title"] = mapping[i + 1]
+            it["title"] = zh
     return items
 
 
@@ -465,15 +551,32 @@ def build_issue_markdown(date_str: str, issue_no: int) -> Tuple[Path, str]:
             news_blocks.append(f"- **[{it['title']}]({it['url']})**")
         news_blocks.append("")
 
-    # Section: 本周热闻 Top 10
+    # Section: 本周热闻 Top 10（双语标题 + 拉取原文摘要翻译 + 默认中文 + 折叠英文原文）
     top10_lines = [
         "## 本周全网热度 Top 10\n",
-        f"> 来源：Hacker News 等公开榜单（已去重） | {date_str} | 阅读约 4 分钟\n",
+        f"> 来源：Hacker News 等公开榜单（已去重，默认中文，支持展开英文原文） | {date_str} | 阅读约 6 分钟\n",
     ]
     for i, it in enumerate(hn_top, start=1):
         top10_lines.append(f"### {i}. {it['title']} {{#top-{i}}}\n")
-        orig = f"\n\n原标题：{it['title_orig']}" if it.get("title_orig") else ""
-        top10_lines.append(f"热度评分：**{it['score']}** · 评论数：**{it['comments']}**{orig}\n")
+        if it.get("title_orig"):
+            top10_lines.append(f"> 原标题：{it['title_orig']}\n")
+        top10_lines.append(f"热度评分：**{it['score']}** · 评论数：**{it['comments']}**\n")
+
+        paras = fetch_article_paragraphs(it["url"], max_paras=4, max_chars=1100)
+        if paras:
+            zh_paras: List[str] = []
+            for p in paras:
+                zh_p = translate_text(p, is_title=False)
+                zh_paras.append(zh_p if zh_p else p)
+            top10_lines.append("\n\n".join(zh_paras) + "\n")
+            top10_lines.append(":::orig 查看英文原文 / Original English")
+            if it.get("title_orig"):
+                top10_lines.append(f"**{it['title_orig']}**\n")
+            top10_lines.append("\n\n".join(paras))
+            top10_lines.append(":::\n")
+        else:
+            top10_lines.append(f"（该链接为视频、代码仓库或受反爬保护页面，暂未自动抓取正文，可点击下方原文链接查看。）\n")
+
         top10_lines.append(f"原文链接：{it['url']}\n")
 
     # Section: GitHub 流行趋势
